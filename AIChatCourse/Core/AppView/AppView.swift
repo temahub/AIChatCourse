@@ -17,26 +17,10 @@ struct AppView: View {
     AppViewBuilder(
       showTabBar: showTabBar,
       tabbarView: {
-        ZStack {
-          LinearGradient(
-            colors: [.red, .red.opacity(0.8)], // Define the gradient colors
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-          )
-          .ignoresSafeArea() // Make it span the entire screen
-          Text("Tab bar")
-        }
+        TabBarView()
       },
       onboardingView: {
-        ZStack {
-          LinearGradient(
-            colors: [.indigo, .blue], // Define the gradient colors
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-          )
-          .ignoresSafeArea() // Make it span the entire screen
-          Text("Onboarding view")
-        }
+        WelcomeView()
       }
     )
   }
