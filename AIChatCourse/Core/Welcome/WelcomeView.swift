@@ -10,7 +10,20 @@ import SwiftUI
 struct WelcomeView: View {
   var body: some View {
     NavigationStack {
-      Text("Welcome")
+      VStack {
+        Text("Welcome!")
+          .font(.title)
+          .fontWeight(.medium)
+          .frame(maxHeight: .infinity)
+        
+        NavigationLink {
+          OnboardingCompletedView()
+        } label: {
+          Text("Get Started")
+            .callToActionButton()
+        }
+      }
+      .padding()
     }
   }
 }
