@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		A80D40C12DBECCE400E2DCCE /* SDWebImageSwiftUI in Frameworks */ = {isa = PBXBuildFile; productRef = A80D40C02DBECCE400E2DCCE /* SDWebImageSwiftUI */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		A8A1ADCF2DB93B6D00C031AC /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -52,6 +56,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A80D40C12DBECCE400E2DCCE /* SDWebImageSwiftUI in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -113,6 +118,7 @@
 			);
 			name = AIChatCourse;
 			packageProductDependencies = (
+				A80D40C02DBECCE400E2DCCE /* SDWebImageSwiftUI */,
 			);
 			productName = AIChatCourse;
 			productReference = A8A1ADC02DB93B6900C031AC /* AIChatCourse.app */;
@@ -196,6 +202,9 @@
 			);
 			mainGroup = A8A1ADB72DB93B6900C031AC;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				A80D40BF2DBECCE400E2DCCE /* XCRemoteSwiftPackageReference "SDWebImageSwiftUI" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = A8A1ADC12DB93B6900C031AC /* Products */;
 			projectDirPath = "";
@@ -630,6 +639,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		A80D40BF2DBECCE400E2DCCE /* XCRemoteSwiftPackageReference "SDWebImageSwiftUI" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/SDWebImage/SDWebImageSwiftUI.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 3.1.3;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A80D40C02DBECCE400E2DCCE /* SDWebImageSwiftUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A80D40BF2DBECCE400E2DCCE /* XCRemoteSwiftPackageReference "SDWebImageSwiftUI" */;
+			productName = SDWebImageSwiftUI;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = A8A1ADB82DB93B6900C031AC /* Project object */;
 }
