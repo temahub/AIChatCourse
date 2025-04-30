@@ -25,7 +25,6 @@ struct OnboardingColorView: View {
         .padding(24)
         .background(.background)
       }
-      
     })
     .animation(.bouncy, value: selectedColor)
     .toolbar(.hidden, for: .navigationBar)
