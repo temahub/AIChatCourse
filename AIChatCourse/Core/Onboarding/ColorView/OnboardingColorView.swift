@@ -14,19 +14,21 @@ struct OnboardingColorView: View {
   var body: some View {
     ScrollView {
       colorGrid
-        .padding(.horizontal, 24)
+        .padding(24)
     }
     .safeAreaInset(edge: .bottom, alignment: .center, spacing: 16, content: {
-      ZStack {
-        if selectedColor != nil {
-          ctaButton
+      if let selectedColor {
+        ZStack {
+          ctaButton(selectedColor: selectedColor)
             .transition(AnyTransition.move(edge: .bottom))
         }
+        .padding(24)
+        .background(.background)
       }
-      .padding(24)
-      .background(.background)
+      
     })
     .animation(.bouncy, value: selectedColor)
+    .toolbar(.hidden, for: .navigationBar)
   }
   
   private var colorGrid: some View {
@@ -57,9 +59,9 @@ struct OnboardingColorView: View {
     )
   }
   
-  private var ctaButton: some View {
+  private func ctaButton(selectedColor: Color) -> some View {
     NavigationLink {
-      OnboardingIntroView()
+      OnboardingCompletedView(selectedColor: selectedColor)
     } label: {
       Text("Get Started")
         .callToActionButton()
@@ -71,4 +73,5 @@ struct OnboardingColorView: View {
   NavigationStack {
     OnboardingColorView()
   }
+  .environment(AppState())
 }
