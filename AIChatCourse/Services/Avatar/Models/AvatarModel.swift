@@ -7,8 +7,8 @@
 
 import Foundation
 
-struct AvatarModel {
-  let avatarID: String
+struct AvatarModel: Identifiable, Hashable {
+  let id: UUID
   let name: String?
   let characterOption: CharacterOption?
   let characterAction: CharacterAction?
@@ -18,7 +18,7 @@ struct AvatarModel {
   let dateCreated: Date?
   
   init(
-    avatarID: String,
+//    id: UUID,
     name: String? = nil,
     characterOption: CharacterOption? = nil,
     characterAction: CharacterAction? = nil,
@@ -27,7 +27,7 @@ struct AvatarModel {
     authorID: String? = nil,
     dateCreated: Date? = nil
   ) {
-    self.avatarID = avatarID
+    self.id = UUID()
     self.name = name
     self.characterOption = characterOption
     self.characterAction = characterAction
@@ -101,7 +101,6 @@ extension AvatarModel {
   static var mocks: [AvatarModel] {
     [
       AvatarModel(
-        avatarID: UUID().uuidString,
         name: "Alpha",
         characterOption: .alien,
         characterAction: .smiling,
@@ -112,7 +111,6 @@ extension AvatarModel {
       ),
       
       AvatarModel(
-        avatarID: UUID().uuidString,
         name: "Beta",
         characterOption: .dog,
         characterAction: .eating,
@@ -123,7 +121,6 @@ extension AvatarModel {
       ),
       
       AvatarModel(
-        avatarID: UUID().uuidString,
         name: "Gamma",
         characterOption: .cat,
         characterAction: .drinking,
@@ -134,7 +131,6 @@ extension AvatarModel {
       ),
       
       AvatarModel(
-        avatarID: UUID().uuidString,
         name: "Delta",
         characterOption: .woman,
         characterAction: .shopping,
