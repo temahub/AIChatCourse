@@ -20,4 +20,25 @@ extension View {
   func tappableBackground() -> some View {
     background(Color.black.opacity(0.001))
   }
+  
+  func removeListRowFormatting() -> some View {
+    self
+      .contentMargins(.horizontal, 20, for: .scrollContent)
+      .listRowInsets(EdgeInsets())
+      .listRowBackground(Color.clear)
+  }
+  
+  func wrapForListStability() -> some View {
+    ZStack { self }
+  }
+  
+  func addingGradientBackgroundForText() -> some View {
+    background(
+      LinearGradient(colors: [
+        Color.black.opacity(0),
+        Color.black.opacity(0.3),
+        Color.black.opacity(0.4)
+      ], startPoint: .top, endPoint: .bottom)
+    )
+  }
 }
