@@ -10,6 +10,7 @@ import SwiftUI
 struct ExploreVIew: View {
   @State private var featuredAvatars: [AvatarModel] = AvatarModel.mocks
   @State private var categories: [CharacterOption] = CharacterOption.allCases
+  @State private var popularAvatars: [AvatarModel] = AvatarModel.mocks
   
   var body: some View {
     NavigationStack {
@@ -17,9 +18,12 @@ struct ExploreVIew: View {
         featuredSection
         
         categorySection
+        
+        popularSection
       }
       .navigationTitle("Explore")
       .listStyle(.plain)
+//      .listStyle(.grouped)
     }
   }
   
@@ -31,12 +35,16 @@ struct ExploreVIew: View {
           subTitle: avatar.characterDescription,
           imageName: avatar.profileImageName
         )
+        .anyButton(.press) {
+          
+        }
       }
       .wrapForListStability()
       .removeListRowFormatting()
     } header: {
-      Text("Featured Avatars")
-        .padding(.horizontal)
+      Text("Featured")
+        .font(.title2)
+        .fontWeight(.bold)
     }
     .listRowSeparator(.hidden)
   }
@@ -50,6 +58,9 @@ struct ExploreVIew: View {
               title: category.rawValue.capitalized,
               imageName: Constants.randomImage
             )
+            .anyButton(.press) {
+              
+            }
           }
         }
         .scrollTargetLayout()
@@ -60,9 +71,34 @@ struct ExploreVIew: View {
       .removeListRowFormatting()
     } header: {
       Text("Categories")
-        .padding(.horizontal)
+        .font(.title2)
+        .fontWeight(.bold)
     }
     .listRowSeparator(.hidden)
+  }
+  
+  private var popularSection: some View {
+    Section {
+      ForEach(popularAvatars.indices, id: \.self) { index in
+        CustomListCellView(
+          imageName: popularAvatars[index].profileImageName,
+          title: popularAvatars[index].name,
+          subtitle: popularAvatars[index].characterDescription
+        )
+        .anyButton(.highlight, action: {
+          
+        })
+        .removeListRowFormatting()
+        // Hide the top divider for the first row.
+        .listRowSeparator(index == 0 ? .hidden : .automatic, edges: .top)
+        // Hide the bottom divider for the last row.
+        .listRowSeparator(index == popularAvatars.count - 1 ? .hidden : .automatic, edges: .bottom)
+      }
+    } header: {
+      Text("Popular")
+        .font(.title2)
+        .fontWeight(.bold)
+    }
   }
 }
 

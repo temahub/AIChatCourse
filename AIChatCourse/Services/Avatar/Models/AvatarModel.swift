@@ -64,7 +64,8 @@ struct AvatarDescriptionBuilder {
   }
   
   var characterDescription: String {
-    "A \(characterOption.rawValue) that is \(characterAction.rawValue) in the \(characterLocation.rawValue)"
+    let prefix: String = characterOption.startsWithAVowel ? "An" : "A"
+    return "\(prefix) \(characterOption.rawValue) that is \(characterAction.rawValue) in the \(characterLocation.rawValue)"
   }
 }
 
@@ -73,6 +74,13 @@ enum CharacterOption: String, CaseIterable, Hashable {
   
   static var `default`: Self {
     .man
+  }
+  
+  var startsWithAVowel: Bool {
+    let caseName = String(describing: self)
+    guard let first = caseName.first?.lowercased() else { return false }
+    
+    return "aeiou".contains(first)
   }
 }
 
