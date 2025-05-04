@@ -18,7 +18,7 @@ struct AvatarModel: Identifiable, Hashable {
   let dateCreated: Date?
   
   init(
-//    id: UUID,
+    id: UUID = UUID(),
     name: String? = nil,
     characterOption: CharacterOption? = nil,
     characterAction: CharacterAction? = nil,
@@ -27,7 +27,7 @@ struct AvatarModel: Identifiable, Hashable {
     authorID: String? = nil,
     dateCreated: Date? = nil
   ) {
-    self.id = UUID()
+    self.id = id
     self.name = name
     self.characterOption = characterOption
     self.characterAction = characterAction
