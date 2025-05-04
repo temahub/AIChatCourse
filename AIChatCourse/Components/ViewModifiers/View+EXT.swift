@@ -25,7 +25,7 @@ extension View {
     self
       .contentMargins(.horizontal, 20, for: .scrollContent)
       .listRowInsets(EdgeInsets())
-//      .listRowBackground(Color.clear)
+      .listRowBackground(Color.clear)
   }
   
   func wrapForListStability() -> some View {

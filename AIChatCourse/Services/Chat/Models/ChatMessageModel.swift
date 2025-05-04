@@ -12,7 +12,7 @@ struct ChatMessageModel: Identifiable {
   let chatID: UUID
   let authorID: UUID?
   let content: String?
-  let seenByIds: [String]?
+  let seenByIds: [UUID]?
   let dateCreated: Date?
   
   init(
@@ -20,7 +20,7 @@ struct ChatMessageModel: Identifiable {
     chatID: UUID,
     authorID: UUID? = nil,
     content: String? = nil,
-    seenByIds: [String]? = nil,
+    seenByIds: [UUID]? = nil,
     dateCreated: Date? = nil
   ) {
     self.id = id
@@ -29,6 +29,12 @@ struct ChatMessageModel: Identifiable {
     self.content = content
     self.seenByIds = seenByIds
     self.dateCreated = dateCreated
+  }
+  
+  func  hasBeenSeenBy(userID: UUID) -> Bool {
+    guard let seenByIds else { return false }
+    
+    return seenByIds.contains(userID)
   }
 }
 
@@ -44,7 +50,7 @@ extension ChatMessageModel {
         chatID: UUID(uuidString: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa")!,
         authorID: UUID(uuidString: "22222222-2222-2222-2222-222222222222"),
         content: "Hello! How are you?",
-        seenByIds: ["33333333-3333-3333-3333-333333333333"],
+        seenByIds: [UUID(uuidString: "33333333-3333-3333-3333-333333333333")!],
         dateCreated: Date.from(year: 2023, month: 5, day: 1, hour: 10, minute: 15)
       ),
       ChatMessageModel(
@@ -52,7 +58,7 @@ extension ChatMessageModel {
         chatID: UUID(uuidString: "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb")!,
         authorID: UUID(uuidString: "55555555-5555-5555-5555-555555555555"),
         content: "Let's meet at 2 PM.",
-        seenByIds: ["66666666-6666-6666-6666-666666666666", "77777777-7777-7777-7777-777777777777"],
+        seenByIds: [UUID(uuidString: "66666666-6666-6666-6666-666666666666")!, UUID(uuidString: "77777777-7777-7777-7777-777777777777")!],
         dateCreated: Date.from(year: 2023, month: 6, day: 10, hour: 8, minute: 45)
       ),
       ChatMessageModel(
@@ -60,7 +66,7 @@ extension ChatMessageModel {
         chatID: UUID(uuidString: "cccccccc-cccc-cccc-cccc-cccccccccccc")!,
         authorID: UUID(uuidString: "99999999-9999-9999-9999-999999999999"),
         content: "Check out this link: https://example.com",
-        seenByIds: ["00000000-0000-0000-0000-000000000000"],
+        seenByIds: [UUID(uuidString: "00000000-0000-0000-0000-000000000000")!],
         dateCreated: Date.from(year: 2023, month: 7, day: 15, hour: 11, minute: 30)
       ),
       ChatMessageModel(

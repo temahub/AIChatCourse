@@ -15,7 +15,7 @@ struct ChatModel: Identifiable {
   let dateModified: Date
   
   init(
-    id: UUID,
+    id: UUID = UUID(),
     userID: UUID,
     avatarID: UUID,
     dateCreated: Date,
