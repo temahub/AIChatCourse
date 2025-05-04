@@ -41,4 +41,12 @@ extension View {
       ], startPoint: .top, endPoint: .bottom)
     )
   }
+  
+  func removeFirstAndLastListRowSeparators(index: Int, count: Int) -> some View {
+    self
+    // Hide the top divider for the first row.
+    .listRowSeparator(index == 0 ? .hidden : .automatic, edges: .top)
+    // Hide the bottom divider for the last row.
+    .listRowSeparator(index == count - 1 ? .hidden : .automatic, edges: .bottom)
+  }
 }

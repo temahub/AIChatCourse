@@ -9,36 +9,125 @@ import SwiftUI
 
 struct ProfileView: View {
   @State private var showSettingView: Bool = false
+  @State private var showCreateAvatarView: Bool = false
+  @State private var currentUser: UserModel? = .mock
+  @State private var myAvatars: [AvatarModel] = []
+  @State private var isLoading: Bool = true
   
   var body: some View {
     NavigationStack {
-      Text("Profile")
-        .navigationTitle("Profile")
-        .toolbar {
-          ToolbarItem(placement: .topBarTrailing) {
-            settingsButton
-          }
+      List {
+        myInfoSection
+        
+        myAvatarsSection
+      }
+      .listStyle(.plain)
+      .navigationTitle("Profile")
+      .toolbar {
+        ToolbarItem(placement: .topBarTrailing) {
+          settingsButton
         }
+      }
     }
     .sheet(isPresented: $showSettingView) {
-      Text("Settings View")
+      SettingsView()
+    }
+    .fullScreenCover(isPresented: $showCreateAvatarView) {
+      Text("Create Avatar")
+    }
+    .task {
+      await loadData()
+    }
+  }
+  
+  private func loadData() async {
+    try? await Task.sleep(for: .seconds(5))
+    isLoading = false
+    myAvatars = AvatarModel.mocks
+  }
+  
+  private var myInfoSection: some View {
+    Section {
+      ZStack {
+        Circle()
+          .fill(currentUser?.profileColorCalculated ?? .accent)
+      }
+      .frame(width: 100, height: 100)
+      .frame(maxWidth: .infinity)
+      .removeListRowFormatting()
+      .listRowSeparator(.hidden)
+    }
+  }
+  
+  private var myAvatarsSection: some View {
+    Section {
+      if myAvatars.isEmpty {
+        Group {
+          if isLoading {
+            ProgressView()
+              .listRowSeparator(.hidden)
+          } else {
+            Text("Click + to create an avatar")
+              .listRowSeparator(.hidden)
+          }
+        }
+        .padding(50)
+        .frame(maxWidth: .infinity)
+        .font(.body)
+        .foregroundStyle(.secondary)
+      } else {
+        ForEach(myAvatars.indices, id: \.self) { index in
+          let avatar = myAvatars[index]
+          CustomListCellView(
+            imageName: avatar.profileImageName,
+            title: avatar.name,
+            subtitle: nil
+          )
+          .anyButton(.highlight, action: {
+            
+          })
+          .removeListRowFormatting()
+          .removeFirstAndLastListRowSeparators(index: index, count: myAvatars.count)
+        }
+        .onDelete(perform: onDeleteAvatar)
+      }
+    } header: {
+      HStack(spacing: 0) {
+        Text("My avatars")
+        Spacer()
+        Image(systemName: "plus.circle.fill")
+          .font(.title)
+          .foregroundStyle(.accent)
+          .anyButton {
+            onNewAvatarButtonPressed()
+          }
+      }
     }
   }
   
   private var settingsButton: some View {
-    Button {
-      onSettingsButtonPressed()
-    } label: {
-      Image(systemName: "gear")
-        .font(.headline)
-    }
+    Image(systemName: "gear")
+      .font(.headline)
+      .foregroundStyle(.accent)
+      .anyButton {
+        onSettingsButtonPressed()
+      }
   }
   
   private func onSettingsButtonPressed() {
     showSettingView = true
   }
+  
+  private func onNewAvatarButtonPressed() {
+    showCreateAvatarView = true
+  }
+  
+  private func onDeleteAvatar(_ indexSet: IndexSet) {
+    myAvatars.remove(atOffsets: indexSet)
+  }
 }
 
 #Preview {
   ProfileView()
+    .environment(AppState())
 }

@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct ChatRowCellViewBuilder: View {
-  var currentUserId: UUID?
+  var currentUserId: String?
   var chat: ChatModel = .mock
   var getAvatar: () async -> AvatarModel?
   var getLastChatMessage: () async -> ChatMessageModel?
