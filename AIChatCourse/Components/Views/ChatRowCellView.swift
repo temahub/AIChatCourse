@@ -43,13 +43,7 @@ struct ChatRowCellView: View {
       
       if hasNewChat {
         Text("NEW")
-          .font(.caption)
-          .fontWeight(.bold)
-          .foregroundStyle(.white)
-          .padding(.horizontal, 8)
-          .padding(.vertical, 6)
-          .background(.blue)
-          .clipShape(.rect(cornerRadius: 6))
+          .badgeButton()
       }
     }
     .padding(.horizontal, 20)
