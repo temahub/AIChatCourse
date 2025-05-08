@@ -12,9 +12,10 @@ struct ChatVIew: View {
   @State private var avatar: AvatarModel? = .mock
   @State private var currentUser: UserModel? = .mock
   @State private var textFieldText: String = ""
-  
-  @State private var showChatSettings: Bool = false
   @State private var scrollPosition: String?
+  
+  @State private var showAlert: AnyAppAlert?
+  @State private var showChatSettings: AnyAppAlert?
   
   var body: some View {
     VStack(spacing: 0) {
@@ -26,26 +27,15 @@ struct ChatVIew: View {
     .navigationTitle(avatar?.name ?? "Chat")
     .toolbar {
       ToolbarItem(placement: .topBarTrailing) {
-         Image(systemName: "ellipsis")
+        Image(systemName: "ellipsis")
           .padding(8)
           .anyButton {
             onChatSettingsPressed()
           }
       }
     }
-    .confirmationDialog(
-      "What would you like to do?",
-      isPresented: $showChatSettings) {
-        Button("Report User / Chat", role: .destructive) {
-          
-        }
-        Button("Delete Chat", role: .destructive) {
-          
-        }
-      } message: {
-        Text("What would you like to do?")
-      }
-
+    .showCustomAlert(type: .confirmationDialog, alert: $showChatSettings)
+    .showCustomAlert(alert: $showAlert)
   }
   
   private var scrollViewSection: some View {
@@ -71,8 +61,8 @@ struct ChatVIew: View {
     .scrollPosition(id: $scrollPosition, anchor: .center)
     .animation(.default, value: chatMessages.count)
     .animation(.default, value: scrollPosition)
-    ///
-    /// for iOS 17+, but issues with animations
+    //
+    // for iOS 17+, but issues with animations
 //    .defaultScrollAnchor(.bottom)
 //    .scrollPosition(id: $scrollPosition)
   }
@@ -113,24 +103,43 @@ struct ChatVIew: View {
     guard let currentUser, !textFieldText.isEmpty else { return }
     let content = textFieldText
     
-    let message = ChatMessageModel(
-      id: UUID().uuidString,
-      chatID: UUID().uuidString,
-      authorID: currentUser.userId,
-      content: content,
-      seenByIds: nil,
-      dateCreated: .now
-    )
-    
-    chatMessages.append(message)
-    
-    scrollPosition = message.id
-    
-    textFieldText = ""
+    do {
+      try TextValidationHelper.checkIfTextIsValid(text: content)
+      
+      let message = ChatMessageModel(
+        id: UUID().uuidString,
+        chatID: UUID().uuidString,
+        authorID: currentUser.userId,
+        content: content,
+        seenByIds: nil,
+        dateCreated: .now
+      )
+      
+      chatMessages.append(message)
+      scrollPosition = message.id
+      textFieldText = ""
+    } catch {
+      showAlert = AnyAppAlert(error: error)
+    }
   }
   
   private func onChatSettingsPressed() {
-    showChatSettings = true
+    showChatSettings = AnyAppAlert(
+      title: "",
+      subtitle: "What would you like to do?",
+      buttons: {
+        AnyView(
+          Group {
+            Button("Report User / Chat", role: .destructive) {
+              
+            }
+            Button("Delete Chat", role: .destructive) {
+              
+            }
+          }
+        )
+      }
+    )
   }
 }
 
