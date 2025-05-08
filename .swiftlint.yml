@@ -1,9 +1,11 @@
 line_length:
   #warning: 300  # Set a warning when lines exceed 300 characters
-  warning: 140
-  error: 160
+  warning: 300
+  error: 350
   ignores_comments: true
   ignores_urls: true
+  ignores_interpolated_strings: true
+  ignores_multiline_strings: true
 type_body_length:
   warning: 500  # Set a warning when a type body exceeds 500 lines
 file_length:

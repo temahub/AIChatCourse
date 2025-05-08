@@ -43,6 +43,10 @@ extension ChatMessageModel {
     mocks[0]
   }
   
+  static var mockMoreText: Self {
+    mocks[3]
+  }
+  
   static var mocks: [Self] {
     [
       ChatMessageModel(
@@ -73,7 +77,7 @@ extension ChatMessageModel {
         id: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
         chatID: "dddddddd-dddd-dddd-dddd-dddddddddddd",
         authorID: "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
-        content: "Great to see you all here!",
+        content: "This is the sample text. This is the sample text. This is the sample text. This is the sample text. This is the sample text.",
         seenByIds: nil, // No one has seen the message yet
         dateCreated: Date.from(year: 2023, month: 8, day: 20, hour: 14)
       )
