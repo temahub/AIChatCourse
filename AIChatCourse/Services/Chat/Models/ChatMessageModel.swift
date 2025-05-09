@@ -74,6 +74,14 @@ extension ChatMessageModel {
         dateCreated: Date.from(year: 2023, month: 7, day: 15, hour: 11, minute: 30)
       ),
       ChatMessageModel(
+        id: "11111111-1111-1111-1111-111111111112",
+        chatID: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+        authorID: "22222222-2222-2222-2222-222222222222",
+        content: "Hello! How are you? Hello! How are you? Hello! How are you? Hello! How are you?",
+        seenByIds: ["33333333-3333-3333-3333-333333333333"],
+        dateCreated: Date.from(year: 2023, month: 5, day: 1, hour: 10, minute: 16)
+      ),
+      ChatMessageModel(
         id: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
         chatID: "dddddddd-dddd-dddd-dddd-dddddddddddd",
         authorID: "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",

@@ -11,6 +11,7 @@ struct ChatBubbleViewBuilder: View {
   var message: ChatMessageModel = .mock
   var isCurrentUser: Bool = false
   var imageName: String?
+  var onImgaePressed: (() -> Void)?
   
   var body: some View {
     ChatBubbleView(
@@ -18,7 +19,8 @@ struct ChatBubbleViewBuilder: View {
       textColor: isCurrentUser ? .white : .primary,
       backgroundColor: isCurrentUser ? .accent : Color(uiColor: .systemGray6),
       showImage: !isCurrentUser,
-      imageName: imageName
+      imageName: imageName,
+      onImgaePressed: onImgaePressed
     )
     .frame(maxWidth: .infinity, alignment: isCurrentUser ? .trailing : .leading)
     .padding(.leading, isCurrentUser ? 75 : 0)
