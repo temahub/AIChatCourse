@@ -14,6 +14,21 @@ enum CharacterOption: String, CaseIterable, Hashable {
     .man
   }
   
+  var plural: String {
+    switch self {
+    case .man:
+      return "man"
+    case .woman:
+      return "women"
+    case .alien:
+      return "aliens"
+    case .cat:
+      return "cats"
+    case .dog:
+      return "dogs"
+    }
+  }
+  
   var startsWithAVowel: Bool {
     let caseName = String(describing: self)
     guard let first = caseName.first?.lowercased() else { return false }
