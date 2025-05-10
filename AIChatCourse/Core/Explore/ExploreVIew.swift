@@ -12,18 +12,18 @@ struct ExploreVIew: View {
   @State private var categories: [CharacterOption] = CharacterOption.allCases
   @State private var popularAvatars: [AvatarModel] = AvatarModel.mocks
   
+  @State private var path: [NavigationPathOption] = []
+  
   var body: some View {
-    NavigationStack {
+    NavigationStack(path: $path) {
       List {
         featuredSection
-        
         categorySection
-        
         popularSection
       }
       .navigationTitle("Explore")
       .listStyle(.plain)
-//      .listStyle(.grouped)
+      .navigationDestinationForCoreModul(path: $path)
     }
   }
   
@@ -36,7 +36,7 @@ struct ExploreVIew: View {
           imageName: avatar.profileImageName
         )
         .anyButton(.press) {
-          
+          onAvatarPressed(avatar: avatar)
         }
       }
       .wrapForListStability()
@@ -54,12 +54,14 @@ struct ExploreVIew: View {
       ScrollView(.horizontal, showsIndicators: false) {
         HStack(spacing: 12) {
           ForEach(categories, id: \.self) { category in
-            CategoryCellView(
-              title: category.plural.capitalized,
-              imageName: Constants.randomImage
-            )
-            .anyButton(.press) {
-              
+            if let imageName = popularAvatars.first(where: { $0.characterOption == category })?.profileImageName {
+              CategoryCellView(
+                title: category.plural.capitalized,
+                imageName: imageName
+              )
+              .anyButton(.press) {
+                onCategoryPressed(category: category, imageName: imageName)
+              }
             }
           }
         }
@@ -80,13 +82,14 @@ struct ExploreVIew: View {
   private var popularSection: some View {
     Section {
       ForEach(popularAvatars.indices, id: \.self) { index in
+        let avatar = popularAvatars[index]
         CustomListCellView(
-          imageName: popularAvatars[index].profileImageName,
-          title: popularAvatars[index].name,
-          subtitle: popularAvatars[index].characterDescription
+          imageName: avatar.profileImageName,
+          title: avatar.name,
+          subtitle: avatar.characterDescription
         )
         .anyButton(.highlight, action: {
-          
+          onAvatarPressed(avatar: avatar)
         })
         .removeListRowFormatting()
         // Hide the top divider for the first row.
@@ -99,6 +102,14 @@ struct ExploreVIew: View {
         .font(.title2)
         .fontWeight(.bold)
     }
+  }
+  
+  private func onAvatarPressed(avatar: AvatarModel) {
+    path.append(.chat(avatarId: avatar.id))
+  }
+  
+  private func onCategoryPressed(category: CharacterOption, imageName: String) {
+    path.append(.category(category: category, imageName: imageName))
   }
 }
 

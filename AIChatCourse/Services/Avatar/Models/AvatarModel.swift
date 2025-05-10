@@ -8,7 +8,7 @@
 import Foundation
 
 struct AvatarModel: Identifiable, Hashable {
-  let id: UUID
+  let id: String
   let name: String?
   let characterOption: CharacterOption?
   let characterAction: CharacterAction?
@@ -18,7 +18,7 @@ struct AvatarModel: Identifiable, Hashable {
   let dateCreated: Date?
   
   init(
-    id: UUID = UUID(),
+    id: String = UUID().uuidString,
     name: String? = nil,
     characterOption: CharacterOption? = nil,
     characterAction: CharacterAction? = nil,

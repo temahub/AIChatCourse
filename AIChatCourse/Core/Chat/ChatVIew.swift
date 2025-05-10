@@ -18,6 +18,8 @@ struct ChatVIew: View {
   @State private var showChatSettings: AnyAppAlert?
   @State private var showProfileModal: Bool = false
   
+  var avatarId: String = AvatarModel.mock.id
+  
   var body: some View {
     VStack(spacing: 0) {
       scrollViewSection
