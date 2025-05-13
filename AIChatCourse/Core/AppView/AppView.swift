@@ -11,6 +11,7 @@ import SwiftUI
 // Onboarding --> signed out
 
 struct AppView: View {
+  @Environment(\.authService) private var authService
   @State var appState: AppState = AppState()
   
   var body: some View {
@@ -24,6 +25,26 @@ struct AppView: View {
       }
     )
     .environment(appState)
+    .task {
+      await checkUserStatus()
+    }
+  }
+  
+  private func checkUserStatus() async {
+    if let user = authService.getAuthenticatedUser() {
+      /// User is authenticated
+      print("User is already authenticated: \(user.uid)")
+    } else {
+      /// User is not authenticated
+      do {
+        let result = try await authService.signInAnonymously()
+        
+        // log in to app
+        print("Sign in anonymous success: \(result.user.uid)")
+      } catch {
+        print(error)
+      }
+    }
   }
 }
 
