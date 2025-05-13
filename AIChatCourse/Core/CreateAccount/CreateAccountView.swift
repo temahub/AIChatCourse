@@ -8,8 +8,13 @@
 import SwiftUI
 
 struct CreateAccountView: View {
+  @Environment(\.authService) private var authService
+  @Environment(\.dismiss) private var dismiss
+  
   var title: String = "Create Account?"
   var subtitile: String = "Don't loose your data! Connect to SSO provider to save your account."
+  
+  var onDidSignIn: ((_ isNewUser: Bool) -> Void)?
   
   var body: some View {
     VStack(spacing: 24) {
@@ -36,6 +41,23 @@ struct CreateAccountView: View {
     }
     .padding(16)
     .padding(.top, 40)
+  }
+}
+
+private extension CreateAccountView {
+  /// Works with paid Apple Developer Account
+  private func onSignInApplePressed() {
+    Task {
+      do {
+        let result = try await authService.signInApple()
+        
+        print("Did sign in with Apple! \(result.user.uid)")
+        onDidSignIn?(result.isNewUser)
+        dismiss()
+      } catch {
+        print("Error sign in with Apple")
+      }
+    }
   }
 }
 
