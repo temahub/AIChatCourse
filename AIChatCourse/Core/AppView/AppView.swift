@@ -12,6 +12,7 @@ import SwiftUI
 
 struct AppView: View {
   @Environment(AuthManager.self) private var authManager
+  @Environment(UserManager.self) private var userhManager
   @State var appState: AppState = AppState()
   
   var body: some View {
@@ -41,6 +42,14 @@ struct AppView: View {
     if let user = authManager.auth {
       /// User is authenticated
       print("User is already authenticated: \(user.uid)")
+      
+      do {
+        try await userhManager.logIn(auth: user, isNewUser: false)
+      } catch {
+        print("Failed to lig in to auth to existing user: \(error)")
+        try? await Task.sleep(for: .seconds(5))
+        await checkUserStatus()
+      }
     } else {
       /// User is not authenticated
       do {
@@ -48,8 +57,12 @@ struct AppView: View {
         
         // log in to app
         print("Sign in anonymous success: \(result.user.uid)")
+        // log in
+        try await userhManager.logIn(auth: result.user, isNewUser: result.isNewUser)
       } catch {
-        print(error)
+        print("Failed to sign in anonymously and log in: \(error)")
+        try? await Task.sleep(for: .seconds(5))
+        await checkUserStatus()
       }
     }
   }

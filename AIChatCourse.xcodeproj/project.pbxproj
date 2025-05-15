@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		A802FB3E2DCAC060002D68D9 /* SwiftfulUtilities in Frameworks */ = {isa = PBXBuildFile; productRef = A802FB3D2DCAC060002D68D9 /* SwiftfulUtilities */; };
 		A80D40C12DBECCE400E2DCCE /* SDWebImageSwiftUI in Frameworks */ = {isa = PBXBuildFile; productRef = A80D40C02DBECCE400E2DCCE /* SDWebImageSwiftUI */; };
+		A838AF5F2DD65107006015F5 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = A838AF5E2DD65107006015F5 /* FirebaseFirestore */; };
 		A8E246662DD3E9CE001BD1C3 /* SignInAppleAsync in Frameworks */ = {isa = PBXBuildFile; productRef = A8E246652DD3E9CE001BD1C3 /* SignInAppleAsync */; };
 		A8F8AD4A2DD28A9C00055BB4 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = A8F8AD492DD28A9C00055BB4 /* FirebaseAuth */; };
 /* End PBXBuildFile section */
@@ -62,6 +63,7 @@
 				A8E246662DD3E9CE001BD1C3 /* SignInAppleAsync in Frameworks */,
 				A80D40C12DBECCE400E2DCCE /* SDWebImageSwiftUI in Frameworks */,
 				A8F8AD4A2DD28A9C00055BB4 /* FirebaseAuth in Frameworks */,
+				A838AF5F2DD65107006015F5 /* FirebaseFirestore in Frameworks */,
 				A802FB3E2DCAC060002D68D9 /* SwiftfulUtilities in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -83,12 +85,20 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		A838AF5D2DD65107006015F5 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 		A8A1ADB72DB93B6900C031AC = {
 			isa = PBXGroup;
 			children = (
 				A8A1ADC22DB93B6900C031AC /* AIChatCourse */,
 				A8A1ADD12DB93B6D00C031AC /* AIChatCourseTests */,
 				A8A1ADDB2DB93B6D00C031AC /* AIChatCourseUITests */,
+				A838AF5D2DD65107006015F5 /* Frameworks */,
 				A8A1ADC12DB93B6900C031AC /* Products */,
 			);
 			sourceTree = "<group>";
@@ -128,6 +138,7 @@
 				A802FB3D2DCAC060002D68D9 /* SwiftfulUtilities */,
 				A8F8AD492DD28A9C00055BB4 /* FirebaseAuth */,
 				A8E246652DD3E9CE001BD1C3 /* SignInAppleAsync */,
+				A838AF5E2DD65107006015F5 /* FirebaseFirestore */,
 			);
 			productName = AIChatCourse;
 			productReference = A8A1ADC02DB93B6900C031AC /* AIChatCourse.app */;
@@ -697,6 +708,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = A80D40BF2DBECCE400E2DCCE /* XCRemoteSwiftPackageReference "SDWebImageSwiftUI" */;
 			productName = SDWebImageSwiftUI;
+		};
+		A838AF5E2DD65107006015F5 /* FirebaseFirestore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A8F8AD482DD28A9C00055BB4 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseFirestore;
 		};
 		A8E246652DD3E9CE001BD1C3 /* SignInAppleAsync */ = {
 			isa = XCSwiftPackageProductDependency;

@@ -8,22 +8,56 @@
 import Foundation
 import SwiftUI
 
-struct UserModel {
+struct UserModel: Codable {
   let userId: String
-  let dateCreated: Date?
+  let email: String?
+  let isAnonymous: Bool?
+  let creationDate: Date?
+  let creationVersion: String?
+  let lastSignIn: Date?
   let didCompleteOnboarding: Bool?
   let profileColorHex: String?
   
   init(
     userId: String,
-    dateCreated: Date? = nil,
+    email: String? = nil,
+    isAnonymous: Bool? = nil,
+    creationDate: Date? = nil,
+    creationVersion: String? = nil,
+    lastSignIn: Date? = nil,
     didCompleteOnboarding: Bool? = nil,
     profileColorHex: String? = nil
   ) {
     self.userId = userId
-    self.dateCreated = dateCreated
+    self.email = email
+    self.isAnonymous = isAnonymous
+    self.creationDate = creationDate
+    self.creationVersion = creationVersion
+    self.lastSignIn = lastSignIn
     self.didCompleteOnboarding = didCompleteOnboarding
     self.profileColorHex = profileColorHex
+  }
+  
+  init(auth: UserAuthInfo, creationVersion: String?) {
+    self.init(
+      userId: auth.uid,
+      email: auth.email,
+      isAnonymous: auth.isAnonymous,
+      creationDate: auth.creationDate,
+      creationVersion: creationVersion,
+      lastSignIn: auth.lastSignInDate
+    )
+  }
+  
+  enum CodingKeys: String, CodingKey {
+    case userId = "user_id"
+    case email
+    case isAnonymous = "is_anonymous"
+    case creationDate = "creation_date"
+    case creationVersion = "creation_version"
+    case lastSignIn = "last_sign_in_date"
+    case didCompleteOnboarding = "did_complete_onboarding"
+    case profileColorHex = "profile_color_hex"
   }
   
   var profileColorCalculated: Color {
@@ -42,25 +76,25 @@ extension UserModel {
     [
       UserModel(
         userId: "22222222-2222-2222-2222-222222222222",
-        dateCreated: Date.from(year: 2023, month: 5, day: 1, hour: 10),
+        creationDate: Date.from(year: 2023, month: 5, day: 1, hour: 10),
         didCompleteOnboarding: true,
         profileColorHex: "#3357FF" // Cool blue
       ),
       UserModel(
         userId: "55555555-5555-5555-5555-555555555555",
-        dateCreated: Date.from(year: 2023, month: 6, day: 10, hour: 14, minute: 30),
+        creationDate: Date.from(year: 2023, month: 6, day: 10, hour: 14, minute: 30),
         didCompleteOnboarding: false,
         profileColorHex: "#33FF57" // Bright green
       ),
       UserModel(
         userId: "88888888-8888-8888-8888-888888888888",
-        dateCreated: Date.from(year: 2023, month: 7, day: 20, hour: 9),
+        creationDate: Date.from(year: 2023, month: 7, day: 20, hour: 9),
         didCompleteOnboarding: true,
         profileColorHex: "#FF5733" // Vibrant orange
       ),
       UserModel(
         userId: "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
-        dateCreated: Date.from(year: 2023, month: 8, day: 15, hour: 16, minute: 45),
+        creationDate: Date.from(year: 2023, month: 8, day: 15, hour: 16, minute: 45),
         didCompleteOnboarding: false,
         profileColorHex: "#FF33A1" // Hot pink
       )

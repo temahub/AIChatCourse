@@ -9,6 +9,7 @@ import SwiftUI
 
 struct CreateAccountView: View {
   @Environment(AuthManager.self) private var authManager
+  @Environment(UserManager.self) private var userhManager
   @Environment(\.dismiss) private var dismiss
   
   var title: String = "Create Account?"
@@ -50,8 +51,11 @@ private extension CreateAccountView {
     Task {
       do {
         let result = try await authManager.signInApple()
-        
         print("Did sign in with Apple! \(result.user.uid)")
+        
+        try await userhManager.logIn(auth: result.user, isNewUser: result.isNewUser)
+        print("Did log in")
+        
         onDidSignIn?(result.isNewUser)
         dismiss()
       } catch {
