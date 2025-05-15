@@ -12,7 +12,7 @@ import Foundation
 class AuthManager {
   private let service: AuthService
   private(set) var auth: UserAuthInfo?
-  private var listener: (any NSObjectProtocol)?
+  private var taskListener: Task<Void, Error>?
   
   init(service: AuthService) {
     self.service = service
@@ -21,10 +21,10 @@ class AuthManager {
   }
   
   private func addAuthListener() {
-    Task {
-      for await value in service.addAuthenticatedUserListener(onListenerAttached: { listener in
-        self.listener = listener
-      }) {
+    // Attach new listener
+    taskListener?.cancel()
+    taskListener = Task {
+      for await value in service.addAuthenticatedUserListener() {
         self.auth = value
         print("Auth listener success: \(value?.uid ?? "no uid")")
       }

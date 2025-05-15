@@ -5,12 +5,12 @@
 //  Created by Artyom Jalilov on 13/5/25.
 //
 
-import SwiftUI
+@preconcurrency import Foundation
 import FirebaseAuth
 import SignInAppleAsync
 
 struct FirebaseAuthService: AuthService {
-  func addAuthenticatedUserListener(onListenerAttached: (any NSObjectProtocol) -> Void) -> AsyncStream<UserAuthInfo?> {
+  func addAuthenticatedUserListener() -> AsyncStream<UserAuthInfo?> {
     AsyncStream { continuation in
       let listener = Auth.auth().addStateDidChangeListener { _, currentUser in
         if let currentUser {
@@ -21,7 +21,9 @@ struct FirebaseAuthService: AuthService {
         }
       }
       
-      onListenerAttached(listener)
+      continuation.onTermination = { @Sendable _ in
+        Auth.auth().removeStateDidChangeListener(listener)
+      }
     }
   }
   

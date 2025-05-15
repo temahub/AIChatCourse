@@ -8,7 +8,7 @@
 import SwiftUI
 
 protocol AuthService: Sendable {
-  func addAuthenticatedUserListener(onListenerAttached: (any NSObjectProtocol) -> Void) -> AsyncStream<UserAuthInfo?>
+  func addAuthenticatedUserListener() -> AsyncStream<UserAuthInfo?>
   func getAuthenticatedUser() -> UserAuthInfo?
   func signInAnonymously() async throws -> (user: UserAuthInfo, isNewUser: Bool)
   /// Works with paid Apple Developer Account
