@@ -7,8 +7,14 @@
 
 import Foundation
 import SwiftUI
+// import IdentifiableByString
 
+// struct UserModel: Codable, StringIdentifiable {
 struct UserModel: Codable {
+//  var id: String {
+//    userId
+//  }
+  
   let userId: String
   let email: String?
   let isAnonymous: Bool?

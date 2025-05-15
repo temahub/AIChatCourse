@@ -10,6 +10,7 @@
 		A802FB3E2DCAC060002D68D9 /* SwiftfulUtilities in Frameworks */ = {isa = PBXBuildFile; productRef = A802FB3D2DCAC060002D68D9 /* SwiftfulUtilities */; };
 		A80D40C12DBECCE400E2DCCE /* SDWebImageSwiftUI in Frameworks */ = {isa = PBXBuildFile; productRef = A80D40C02DBECCE400E2DCCE /* SDWebImageSwiftUI */; };
 		A838AF5F2DD65107006015F5 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = A838AF5E2DD65107006015F5 /* FirebaseFirestore */; };
+		A853A59F2DD68446004095F9 /* SwiftfulFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = A853A59E2DD68446004095F9 /* SwiftfulFirestore */; };
 		A8E246662DD3E9CE001BD1C3 /* SignInAppleAsync in Frameworks */ = {isa = PBXBuildFile; productRef = A8E246652DD3E9CE001BD1C3 /* SignInAppleAsync */; };
 		A8F8AD4A2DD28A9C00055BB4 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = A8F8AD492DD28A9C00055BB4 /* FirebaseAuth */; };
 /* End PBXBuildFile section */
@@ -62,6 +63,7 @@
 			files = (
 				A8E246662DD3E9CE001BD1C3 /* SignInAppleAsync in Frameworks */,
 				A80D40C12DBECCE400E2DCCE /* SDWebImageSwiftUI in Frameworks */,
+				A853A59F2DD68446004095F9 /* SwiftfulFirestore in Frameworks */,
 				A8F8AD4A2DD28A9C00055BB4 /* FirebaseAuth in Frameworks */,
 				A838AF5F2DD65107006015F5 /* FirebaseFirestore in Frameworks */,
 				A802FB3E2DCAC060002D68D9 /* SwiftfulUtilities in Frameworks */,
@@ -139,6 +141,7 @@
 				A8F8AD492DD28A9C00055BB4 /* FirebaseAuth */,
 				A8E246652DD3E9CE001BD1C3 /* SignInAppleAsync */,
 				A838AF5E2DD65107006015F5 /* FirebaseFirestore */,
+				A853A59E2DD68446004095F9 /* SwiftfulFirestore */,
 			);
 			productName = AIChatCourse;
 			productReference = A8A1ADC02DB93B6900C031AC /* AIChatCourse.app */;
@@ -227,6 +230,7 @@
 				A802FB3C2DCAC060002D68D9 /* XCRemoteSwiftPackageReference "SwiftfulUtilities" */,
 				A8F8AD482DD28A9C00055BB4 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 				A8E246642DD3E9CE001BD1C3 /* XCRemoteSwiftPackageReference "SignInAppleAsync" */,
+				A853A59D2DD68446004095F9 /* XCRemoteSwiftPackageReference "SwiftfulFirestore" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = A8A1ADC12DB93B6900C031AC /* Products */;
@@ -680,6 +684,14 @@
 				minimumVersion = 3.1.3;
 			};
 		};
+		A853A59D2DD68446004095F9 /* XCRemoteSwiftPackageReference "SwiftfulFirestore" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/SwiftfulThinking/SwiftfulFirestore.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 11.0.2;
+			};
+		};
 		A8E246642DD3E9CE001BD1C3 /* XCRemoteSwiftPackageReference "SignInAppleAsync" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/SwiftfulThinking/SignInAppleAsync.git";
@@ -713,6 +725,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = A8F8AD482DD28A9C00055BB4 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseFirestore;
+		};
+		A853A59E2DD68446004095F9 /* SwiftfulFirestore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A853A59D2DD68446004095F9 /* XCRemoteSwiftPackageReference "SwiftfulFirestore" */;
+			productName = SwiftfulFirestore;
 		};
 		A8E246652DD3E9CE001BD1C3 /* SignInAppleAsync */ = {
 			isa = XCSwiftPackageProductDependency;

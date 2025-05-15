@@ -9,6 +9,7 @@ import SwiftUI
 
 struct OnboardingCompletedView: View {
   @Environment(AppState.self) private var root
+  @Environment(UserManager.self) private var userManager
   @State private var isCompletingProfileSetup: Bool = false
   var selectedColor: Color = .orange
   
@@ -39,10 +40,12 @@ struct OnboardingCompletedView: View {
   private func onFinishButtonPresed() {
     isCompletingProfileSetup = true
     Task {
-      try await Task.sleep(for: .seconds(3))
-//      try await saveUserProfile(color: selectedColor)
-      isCompletingProfileSetup = false
+      let hex = selectedColor.asHex()
+      try await
+      userManager.markOnboardingCompleteForCurrentUser(profileColorHex: hex)
       
+      // dismiss screen
+      isCompletingProfileSetup = false
       root.updateViewState(showTabBarView: true)
     }
   }
@@ -50,5 +53,6 @@ struct OnboardingCompletedView: View {
 
 #Preview {
   OnboardingCompletedView(selectedColor: .mint)
+    .environment(UserManager(service: MockUserService()))
     .environment(AppState())
 }
