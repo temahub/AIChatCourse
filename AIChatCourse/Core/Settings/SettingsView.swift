@@ -192,21 +192,21 @@ fileprivate extension View {
 
 #Preview("No auth") {
   SettingsView()
-    .environment(UserManager(service: MockUserService(user: nil)))
+    .environment(UserManager(services: MockUserServices(user: nil)))
     .environment(AuthManager(service: MockAuthService(user: nil)))
     .environment(AppState())
 }
 
 #Preview("Anonymous") {
   SettingsView()
-    .environment(UserManager(service: MockUserService(user: .mock)))
+    .environment(UserManager(services: MockUserServices(user: .mock)))
     .environment(AuthManager(service: MockAuthService(user: UserAuthInfo.mock(isAnonymous: true))))
     .environment(AppState())
 }
 
 #Preview("Loged in") {
   SettingsView()
-    .environment(UserManager(service: MockUserService(user: .mock)))
+    .environment(UserManager(services: MockUserServices(user: .mock)))
     .environment(AuthManager(service: MockAuthService(user: UserAuthInfo.mock(isAnonymous: false))))
     .environment(AppState())
 }
