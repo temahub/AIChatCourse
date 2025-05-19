@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		A802FB3E2DCAC060002D68D9 /* SwiftfulUtilities in Frameworks */ = {isa = PBXBuildFile; productRef = A802FB3D2DCAC060002D68D9 /* SwiftfulUtilities */; };
+		A8031BB32DDBDAE2005BAFF0 /* FirebaseStorage in Frameworks */ = {isa = PBXBuildFile; productRef = A8031BB22DDBDAE2005BAFF0 /* FirebaseStorage */; };
 		A80D40C12DBECCE400E2DCCE /* SDWebImageSwiftUI in Frameworks */ = {isa = PBXBuildFile; productRef = A80D40C02DBECCE400E2DCCE /* SDWebImageSwiftUI */; };
 		A838AF5F2DD65107006015F5 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = A838AF5E2DD65107006015F5 /* FirebaseFirestore */; };
 		A848612D2DDB71A6008D6916 /* OpenAI in Frameworks */ = {isa = PBXBuildFile; productRef = A848612C2DDB71A6008D6916 /* OpenAI */; };
@@ -67,6 +68,7 @@
 				A853A59F2DD68446004095F9 /* SwiftfulFirestore in Frameworks */,
 				A8F8AD4A2DD28A9C00055BB4 /* FirebaseAuth in Frameworks */,
 				A848612D2DDB71A6008D6916 /* OpenAI in Frameworks */,
+				A8031BB32DDBDAE2005BAFF0 /* FirebaseStorage in Frameworks */,
 				A838AF5F2DD65107006015F5 /* FirebaseFirestore in Frameworks */,
 				A802FB3E2DCAC060002D68D9 /* SwiftfulUtilities in Frameworks */,
 			);
@@ -145,6 +147,7 @@
 				A838AF5E2DD65107006015F5 /* FirebaseFirestore */,
 				A853A59E2DD68446004095F9 /* SwiftfulFirestore */,
 				A848612C2DDB71A6008D6916 /* OpenAI */,
+				A8031BB22DDBDAE2005BAFF0 /* FirebaseStorage */,
 			);
 			productName = AIChatCourse;
 			productReference = A8A1ADC02DB93B6900C031AC /* AIChatCourse.app */;
@@ -727,6 +730,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = A802FB3C2DCAC060002D68D9 /* XCRemoteSwiftPackageReference "SwiftfulUtilities" */;
 			productName = SwiftfulUtilities;
+		};
+		A8031BB22DDBDAE2005BAFF0 /* FirebaseStorage */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A8F8AD482DD28A9C00055BB4 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseStorage;
 		};
 		A80D40C02DBECCE400E2DCCE /* SDWebImageSwiftUI */ = {
 			isa = XCSwiftPackageProductDependency;

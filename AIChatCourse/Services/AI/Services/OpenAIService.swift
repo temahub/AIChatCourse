@@ -6,8 +6,9 @@
 //
 
 import SwiftUI
-import OpenAI
+import OpenAI // Paid option
 
+// Paid option
 struct OpenAIService: AIService {
   var openAI: OpenAI {
     OpenAI(apiToken: Keys.openAI)
