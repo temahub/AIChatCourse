@@ -9,6 +9,8 @@ import SwiftUI
 
 struct ProfileView: View {
   @Environment(UserManager.self) private var userManager
+  @Environment(AuthManager.self) private var authManager
+  @Environment(AvatarManager.self) private var avatarManager
   
   @State private var showSettingView: Bool = false
   @State private var showCreateAvatarView: Bool = false
@@ -47,9 +49,14 @@ struct ProfileView: View {
   private func loadData() async {
     self.currentUser = userManager.currentUser
     
-    try? await Task.sleep(for: .seconds(5))
+    do {
+      let uid = try authManager.getAuthId()
+      myAvatars = try await avatarManager.getAvatarsForAuthor(userId: uid)
+    } catch {
+      print("Failed to fetch user avatars: \(error)")
+    }
+    
     isLoading = false
-    myAvatars = AvatarModel.mocks
   }
   
   private var myInfoSection: some View {
@@ -140,5 +147,7 @@ struct ProfileView: View {
 #Preview {
   ProfileView()
     .environment(UserManager(services: MockUserServices(user: .mock)))
+    .environment(AuthManager(service: MockAuthService()))
+    .environment(AvatarManager(service: MockAvatarService()))
     .environment(AppState())
 }

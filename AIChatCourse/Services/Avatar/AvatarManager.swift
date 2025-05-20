@@ -6,11 +6,6 @@
 //
 
 import SwiftUI
-import FirebaseFirestore
-
-protocol AvatarService: Sendable {
-  func createAvatar(avatar: AvatarModel, image: UIImage) async throws
-}
 
 @MainActor
 @Observable
@@ -24,29 +19,20 @@ class AvatarManager {
   func createAvatar(avatar: AvatarModel, image: UIImage) async throws {
     try await service.createAvatar(avatar: avatar, image: image)
   }
-}
-
-struct FirebaseAvatarService: AvatarService {
-  var collection: CollectionReference {
-    Firestore.firestore().collection("avatars")
+  
+  func getFeaturedAvatars() async throws -> [AvatarModel] {
+    try await service.getFeaturedAvatars()
   }
   
-  func createAvatar(avatar: AvatarModel, image: UIImage) async throws {
-    // Upload the image
-    let path = "avatars/\(avatar.id)"
-    let url = try await FirebaseImageUploadService().uploadImage(image: image, path: path)
-    
-    // Update avatar image name
-    var avatar = avatar
-    avatar.updateProfileImage(imageName: url.absoluteString)
-    
-    // Upload the avatar
-    try collection.document(avatar.id).setData(from: avatar, merge: true)
+  func getPopularAvatars() async throws -> [AvatarModel] {
+    try await service.getPopularAvatars()
   }
-}
-
-struct MockAvatarService: AvatarService {
-  func createAvatar(avatar: AvatarModel, image: UIImage) async throws {
-    
+  
+  func getAvatarsForCategory(category: CharacterOption) async throws -> [AvatarModel] {
+    try await service.getAvatarsForCategory(category: category)
+  }
+  
+  func getAvatarsForAuthor(userId: String) async throws -> [AvatarModel] {
+    try await service.getAvatarsForAuthor(userId: userId)
   }
 }

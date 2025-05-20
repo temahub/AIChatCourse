@@ -6,8 +6,9 @@
 //
 
 import Foundation
+import IdentifiableByString
 
-struct AvatarModel: Identifiable, Hashable, Codable {
+struct AvatarModel: Identifiable, Hashable, Codable, StringIdentifiable {
   let id: String
   let name: String?
   let characterOption: CharacterOption?
