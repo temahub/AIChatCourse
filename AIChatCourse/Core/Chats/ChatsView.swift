@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct ChatsView: View {
+  @Environment(AvatarManager.self) private var avatarManager
+  
   @State private var chats: [ChatModel] = ChatModel.mocks
   @State private var recentAvatars: [AvatarModel] = AvatarModel.mocks
   @State private var path: [NavigationPathOption] = []
@@ -24,6 +26,9 @@ struct ChatsView: View {
       .navigationTitle("Chats")
       .listStyle(.plain)
       .navigationDestinationForCoreModul(path: $path)
+      .onAppear {
+        loadRecentAvatars()
+      }
     }
   }
   
@@ -97,6 +102,14 @@ struct ChatsView: View {
     }
   }
   
+  private func loadRecentAvatars() {
+    do {
+      recentAvatars = try avatarManager.getRecentAvatars()
+    } catch {
+      print("Failed to load recents avatars: \(error)")
+    }
+  }
+  
   private func onChatPressed(chat: ChatModel) {
     path.append(.chat(avatarId: chat.avatarID))
   }
@@ -108,4 +121,5 @@ struct ChatsView: View {
 
 #Preview {
   ChatsView()
+    .environment(AvatarManager(remote: MockAvatarService()))
 }

@@ -8,7 +8,7 @@
 import SwiftUI
 import FirebaseFirestore
 
-struct FirebaseAvatarService: AvatarService {
+struct FirebaseAvatarService: RemoteAvatarService {
   var collection: CollectionReference {
     Firestore.firestore().collection("avatars")
   }
@@ -24,6 +24,10 @@ struct FirebaseAvatarService: AvatarService {
     
     // Upload the avatar
     try collection.document(avatar.id).setData(from: avatar, merge: true)
+  }
+  
+  func getAvatar(id: String) async throws -> AvatarModel {
+    try await collection.getDocument(id: id)
   }
   
   func getFeaturedAvatars() async throws -> [AvatarModel] {

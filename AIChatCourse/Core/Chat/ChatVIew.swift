@@ -8,8 +8,10 @@
 import SwiftUI
 
 struct ChatVIew: View {
+  @Environment(AvatarManager.self) private var avatarManager
+  
   @State private var chatMessages: [ChatMessageModel] = ChatMessageModel.mocks
-  @State private var avatar: AvatarModel? = .mock
+  @State private var avatar: AvatarModel?
   @State private var currentUser: UserModel? = .mock
   @State private var textFieldText: String = ""
   @State private var scrollPosition: String?
@@ -42,6 +44,9 @@ struct ChatVIew: View {
       if let avatar {
         profileModal(avatar: avatar)
       }
+    }
+    .task {
+      await loadAvatar()
     }
   }
   
@@ -105,6 +110,17 @@ struct ChatVIew: View {
       .padding(.horizontal, 12)
       .padding(.vertical, 6)
       .background(Color(uiColor: .secondarySystemBackground))
+  }
+  
+  private func loadAvatar() async {
+    do {
+      let avatar = try await avatarManager.getAvatar(id: avatarId)
+      self.avatar = avatar
+      
+      try? avatarManager.addRecentAvatar(avatar: avatar)
+    } catch {
+      print("Error loading avatar: \(error)")
+    }
   }
   
   private func profileModal(avatar: AvatarModel) -> some View {
@@ -172,5 +188,6 @@ struct ChatVIew: View {
 #Preview {
   NavigationStack {
     ChatVIew()
+      .environment(AvatarManager(remote: MockAvatarService()))
   }
 }

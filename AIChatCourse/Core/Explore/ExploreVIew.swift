@@ -156,5 +156,5 @@ struct ExploreVIew: View {
 
 #Preview {
   ExploreVIew()
-    .environment(AvatarManager(service: MockAvatarService()))
+    .environment(AvatarManager(remote: MockAvatarService()))
 }
