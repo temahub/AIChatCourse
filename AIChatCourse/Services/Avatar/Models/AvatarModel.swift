@@ -17,6 +17,7 @@ struct AvatarModel: Identifiable, Hashable, Codable, StringIdentifiable {
   private(set) var profileImageName: String?
   let authorID: String?
   let dateCreated: Date?
+  let clickCount: Int?
   
   init(
     id: String = UUID().uuidString,
@@ -26,7 +27,8 @@ struct AvatarModel: Identifiable, Hashable, Codable, StringIdentifiable {
     characterLocation: CharacterLocation? = nil,
     profileImageName: String? = nil,
     authorID: String? = nil,
-    dateCreated: Date? = nil
+    dateCreated: Date? = nil,
+    clickCount: Int? = nil
   ) {
     self.id = id
     self.name = name
@@ -36,6 +38,7 @@ struct AvatarModel: Identifiable, Hashable, Codable, StringIdentifiable {
     self.profileImageName = profileImageName
     self.authorID = authorID
     self.dateCreated = dateCreated
+    self.clickCount = clickCount
   }
   
   enum CodingKeys: String, CodingKey {
@@ -47,6 +50,7 @@ struct AvatarModel: Identifiable, Hashable, Codable, StringIdentifiable {
     case profileImageName = "profile_image_name"
     case authorID = "author_id"
     case dateCreated = "date_created"
+    case clickCount = "click_count"
   }
   
   var characterDescription: String {
@@ -73,7 +77,8 @@ extension AvatarModel {
         characterLocation: .park,
         profileImageName: Constants.randomImage,
         authorID: UUID().uuidString,
-        dateCreated: .now
+        dateCreated: .now,
+        clickCount: 10
       ),
       
       AvatarModel(
@@ -83,7 +88,8 @@ extension AvatarModel {
         characterLocation: .forest,
         profileImageName: Constants.randomImage,
         authorID: UUID().uuidString,
-        dateCreated: .now
+        dateCreated: .now,
+        clickCount: 100
       ),
       
       AvatarModel(
@@ -93,7 +99,8 @@ extension AvatarModel {
         characterLocation: .museum,
         profileImageName: Constants.randomImage,
         authorID: UUID().uuidString,
-        dateCreated: .now
+        dateCreated: .now,
+        clickCount: 50
       ),
       
       AvatarModel(
@@ -103,7 +110,8 @@ extension AvatarModel {
         characterLocation: .park,
         profileImageName: Constants.randomImage,
         authorID: UUID().uuidString,
-        dateCreated: .now
+        dateCreated: .now,
+        clickCount: 20
       )
     ]
   }

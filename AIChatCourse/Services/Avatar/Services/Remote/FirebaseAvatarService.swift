@@ -40,6 +40,7 @@ struct FirebaseAvatarService: RemoteAvatarService {
   
   func getPopularAvatars() async throws -> [AvatarModel] {
     try await collection
+      .order(by: AvatarModel.CodingKeys.clickCount.rawValue, descending: true)
       .limit(to: 200)
       .getAllDocuments()
   }
@@ -54,6 +55,16 @@ struct FirebaseAvatarService: RemoteAvatarService {
   func getAvatarsForAuthor(userId: String) async throws -> [AvatarModel] {
     try await collection
       .whereField(AvatarModel.CodingKeys.authorID.rawValue, isEqualTo: userId)
+    // sorting on the Firebase server side, for 1-st time generate error, need to go to the url in error and switch ENABLED this func
+      .order(by: AvatarModel.CodingKeys.dateCreated.rawValue, descending: true)
       .getAllDocuments()
+    // sorting on the device
+//      .sorted(by: { ($0.dateCreated ?? .distantPast) > ($1.dateCreated ?? .distantPast) })
+  }
+  
+  func incrementAvatarClickCount(id: String) async throws {
+    try await collection.document(id).updateData([
+      AvatarModel.CodingKeys.clickCount.rawValue: FieldValue.increment(Int64(1))
+    ])
   }
 }

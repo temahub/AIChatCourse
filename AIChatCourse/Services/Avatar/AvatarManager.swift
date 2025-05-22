@@ -18,8 +18,9 @@ class AvatarManager {
     self.local = local
   }
   
-  func addRecentAvatar(avatar: AvatarModel) throws {
+  func addRecentAvatar(avatar: AvatarModel) async throws {
     try local.addRecentAvatar(avatar: avatar)
+    try await remote.incrementAvatarClickCount(id: avatar.id)
   }
   
   func getRecentAvatars() throws -> [AvatarModel] {
@@ -49,4 +50,8 @@ class AvatarManager {
   func getAvatarsForAuthor(userId: String) async throws -> [AvatarModel] {
     try await remote.getAvatarsForAuthor(userId: userId)
   }
+//  
+//  func incrementAvatarClickCount(id: String) async throws {
+//    try await remote.incrementAvatarClickCount(id: id)
+//  }
 }
