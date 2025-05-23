@@ -51,3 +51,14 @@ struct Dependencies {
     avatarManager = AvatarManager(remote: FirebaseAvatarService(), local: SwiftDataLocalAvatarPersistance())
   }
 }
+
+extension View {
+  func previewEnvironment() -> some View {
+    self
+      .environment(AIManager(service: MockAIService()))
+      .environment(UserManager(services: MockUserServices(user: .mock)))
+      .environment(AuthManager(service: MockAuthService(user: .mock())))
+      .environment(AvatarManager(remote: MockAvatarService()))
+      .environment(AppState())
+  }
+}

@@ -151,7 +151,7 @@ struct ProfileView: View {
 #Preview {
   ProfileView()
     .environment(UserManager(services: MockUserServices(user: .mock)))
-    .environment(AuthManager(service: MockAuthService()))
+    .environment(AuthManager(service: MockAuthService(user: .mock())))
     .environment(AvatarManager(remote: MockAvatarService()))
     .environment(AppState())
 }

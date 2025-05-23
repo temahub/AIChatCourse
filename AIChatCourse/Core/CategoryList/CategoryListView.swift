@@ -13,7 +13,7 @@ struct CategoryListView: View {
   @Binding var path: [NavigationPathOption]
   var category: CharacterOption = .alien
   var imageName: String = Constants.randomImage
-  @State private var avatars: [AvatarModel] = AvatarModel.mocks
+  @State private var avatars: [AvatarModel] = []
   @State private var isLoading: Bool = true
   
   @State private var showAlert: AnyAppAlert?
@@ -28,12 +28,19 @@ struct CategoryListView: View {
       )
       .removeListRowFormatting()
       
-      if avatars.isEmpty && isLoading {
+      if isLoading {
         ProgressView()
           .padding(40)
           .frame(maxWidth: .infinity)
           .listRowSeparator(.hidden)
           .removeListRowFormatting()
+      } else if avatars.isEmpty {
+        Text("No avatars found 🙅‍♂️")
+          .frame(maxWidth: .infinity)
+          .listRowSeparator(.hidden)
+          .removeListRowFormatting()
+          .foregroundStyle(.secondary)
+          .padding(.vertical, 60)
       } else {
         ForEach(avatars) { avatar in
           CustomListCellView(
@@ -71,7 +78,22 @@ struct CategoryListView: View {
   }
 }
 
-#Preview {
+#Preview("Has data") {
   CategoryListView(path: .constant([]))
     .environment(AvatarManager(remote: MockAvatarService()))
+}
+
+#Preview("No data") {
+  CategoryListView(path: .constant([]))
+    .environment(AvatarManager(remote: MockAvatarService(avatars: [])))
+}
+
+#Preview("Slow loading") {
+  CategoryListView(path: .constant([]))
+    .environment(AvatarManager(remote: MockAvatarService(delay: 10)))
+}
+
+#Preview("Error loading") {
+  CategoryListView(path: .constant([]))
+    .environment(AvatarManager(remote: MockAvatarService(delay: 5, showError: true)))
 }

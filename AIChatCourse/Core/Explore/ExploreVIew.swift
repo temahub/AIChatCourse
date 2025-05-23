@@ -11,8 +11,11 @@ struct ExploreVIew: View {
   @Environment(AvatarManager.self) private var avatarManager
   
   @State private var categories: [CharacterOption] = CharacterOption.allCases
+  
   @State private var featuredAvatars: [AvatarModel] = []
   @State private var popularAvatars: [AvatarModel] = []
+  @State private var isLoadingFeatured: Bool = true
+  @State private var isLoadingPopular: Bool = true
   
   @State private var path: [NavigationPathOption] = []
   
@@ -20,10 +23,15 @@ struct ExploreVIew: View {
     NavigationStack(path: $path) {
       List {
         if featuredAvatars.isEmpty && popularAvatars.isEmpty {
-          ProgressView()
-            .padding(40)
-            .frame(maxWidth: .infinity)
-            .removeListRowFormatting()
+          ZStack {
+            if isLoadingFeatured || isLoadingPopular {
+              loadingIndicator
+            } else {
+              errorMessageView
+            }
+          }
+          .removeListRowFormatting()
+          .listRowSeparator(.hidden)
         }
         
         if !featuredAvatars.isEmpty {
@@ -34,6 +42,7 @@ struct ExploreVIew: View {
           popularSection
         }
       }
+      .buttonStyle(BorderlessButtonStyle())
       .navigationTitle("Explore")
       .listStyle(.plain)
       .navigationDestinationForCoreModul(path: $path)
@@ -44,6 +53,35 @@ struct ExploreVIew: View {
         await loadPopularAvatars()
       }
     }
+  }
+  
+  private var loadingIndicator: some View {
+    ProgressView()
+      .padding(40)
+      .frame(maxWidth: .infinity)
+      .removeListRowFormatting()
+      .listRowSeparator(.hidden)
+  }
+  
+  private var errorMessageView: some View {
+    VStack(alignment: .center, spacing: 8) {
+      Text("Error")
+        .font(.headline)
+      Text("Please check your internet connection and try again.")
+        .font(.subheadline)
+        .foregroundStyle(.secondary)
+      Button("Try again") {
+        onTryAgainPressed()
+      }
+      .foregroundStyle(.background)
+      .padding(10)
+      .background(.blue.gradient)
+      .clipShape(Capsule())
+      .zIndex(5)
+    }
+    .frame(maxWidth: .infinity)
+    .multilineTextAlignment(.center)
+    .padding(40)
   }
   
   private var featuredSection: some View {
@@ -123,6 +161,17 @@ struct ExploreVIew: View {
     }
   }
   
+  private func onTryAgainPressed() {
+    isLoadingFeatured = true
+    isLoadingPopular = true
+    Task {
+      await loadFeaturedAvatars()
+    }
+    Task {
+      await loadPopularAvatars()
+    }
+  }
+  
   private func onAvatarPressed(avatar: AvatarModel) {
     path.append(.chat(avatarId: avatar.id))
   }
@@ -140,6 +189,8 @@ struct ExploreVIew: View {
     } catch {
       print("Error loading featured avatars: \(error)")
     }
+    
+    isLoadingFeatured = false
   }
   
   private func loadPopularAvatars() async {
@@ -151,10 +202,22 @@ struct ExploreVIew: View {
     } catch {
       print("Error loading popular avatars: \(error)")
     }
+    
+    isLoadingPopular = false
   }
 }
 
-#Preview {
+#Preview("Has data") {
   ExploreVIew()
     .environment(AvatarManager(remote: MockAvatarService()))
+}
+
+#Preview("No data") {
+  ExploreVIew()
+    .environment(AvatarManager(remote: MockAvatarService(avatars: [], delay: 2.0)))
+}
+
+#Preview("Slow loading") {
+  ExploreVIew()
+    .environment(AvatarManager(remote: MockAvatarService(delay: 10)))
 }
