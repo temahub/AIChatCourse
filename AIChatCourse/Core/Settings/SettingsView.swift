@@ -11,6 +11,7 @@ struct SettingsView: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(AppState.self) private var appState
   @Environment(AuthManager.self) private var authManager
+  @Environment(AvatarManager.self) private var avatarManager
   @Environment(UserManager.self) private var userManager
   
   @State private var isPremium: Bool = false
@@ -166,8 +167,13 @@ struct SettingsView: View {
   private func onDeleteAccountConfirmed() {
     Task {
       do {
-        try await authManager.deleteAccount()
-        try await userManager.deleteCurrentUser()
+        let uid = try authManager.getAuthId()
+        async let deleteAuth: () = authManager.deleteAccount()
+        async let deleteUser: () = userManager.deleteCurrentUser()
+        async let deleteAvatars: () = avatarManager.removeAuthorIdFromAllUserAvatars(userId: uid)
+        
+        let (_, _, _) = await (try deleteAuth, try deleteUser, try deleteAvatars)
+        
         await dismissScreen()
       } catch {
         showAlert = AnyAppAlert(error: error)
@@ -194,6 +200,7 @@ fileprivate extension View {
   SettingsView()
     .environment(UserManager(services: MockUserServices(user: nil)))
     .environment(AuthManager(service: MockAuthService(user: nil)))
+    .environment(AvatarManager(remote: MockAvatarService()))
     .environment(AppState())
 }
 
@@ -201,6 +208,7 @@ fileprivate extension View {
   SettingsView()
     .environment(UserManager(services: MockUserServices(user: .mock)))
     .environment(AuthManager(service: MockAuthService(user: UserAuthInfo.mock(isAnonymous: true))))
+    .environment(AvatarManager(remote: MockAvatarService()))
     .environment(AppState())
 }
 
@@ -208,5 +216,6 @@ fileprivate extension View {
   SettingsView()
     .environment(UserManager(services: MockUserServices(user: .mock)))
     .environment(AuthManager(service: MockAuthService(user: UserAuthInfo.mock(isAnonymous: false))))
+    .environment(AvatarManager(remote: MockAvatarService()))
     .environment(AppState())
 }

@@ -1,5 +1,5 @@
 //
-//  MockUserPersistance.swift
+//  MockUserPersistence.swift
 //  AIChatCourse
 //
 //  Created by Artyom Jalilov on 16/5/25.
@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct MockUserPersistance: LocalUserPersistance {
+struct MockUserPersistence: LocalUserPersistence {
   let currentUSer: UserModel?
   
   init(user: UserModel? = nil) {

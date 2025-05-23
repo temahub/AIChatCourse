@@ -10,10 +10,10 @@ import SwiftUI
 @MainActor
 @Observable
 class AvatarManager {
-  private let local: LocalAvatarPersistance
+  private let local: LocalAvatarPersistence
   private let remote: RemoteAvatarService
   
-  init(remote: RemoteAvatarService, local: LocalAvatarPersistance = MockLocalAvatarPersistance()) {
+  init(remote: RemoteAvatarService, local: LocalAvatarPersistence = MockLocalAvatarPersistence()) {
     self.remote = remote
     self.local = local
   }
@@ -50,8 +50,12 @@ class AvatarManager {
   func getAvatarsForAuthor(userId: String) async throws -> [AvatarModel] {
     try await remote.getAvatarsForAuthor(userId: userId)
   }
-//  
-//  func incrementAvatarClickCount(id: String) async throws {
-//    try await remote.incrementAvatarClickCount(id: id)
-//  }
+  
+  func removeAuthorIdFromAvatar(id: String) async throws {
+    try await remote.removeAuthorIdFromAvatar(id: id)
+  }
+  
+  func removeAuthorIdFromAllUserAvatars(userId: String) async throws {
+    try await remote.removeAuthorIdFromAllUserAvatars(userId: userId)
+  }
 }

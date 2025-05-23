@@ -15,4 +15,6 @@ protocol RemoteAvatarService: Sendable {
   func getAvatarsForCategory(category: CharacterOption) async throws -> [AvatarModel]
   func getAvatarsForAuthor(userId: String) async throws -> [AvatarModel]
   func incrementAvatarClickCount(id: String) async throws
+  func removeAuthorIdFromAvatar(id: String) async throws
+  func removeAuthorIdFromAllUserAvatars(userId: String) async throws
 }

@@ -62,5 +62,13 @@ struct MockAvatarService: RemoteAvatarService {
     return avatars.shuffled()
   }
   
+  func removeAuthorIdFromAvatar(id: String) async throws {
+    
+  }
+  
+  func removeAuthorIdFromAllUserAvatars(userId: String) async throws {
+    
+  }
+  
   func incrementAvatarClickCount(id: String) async throws { }
 }

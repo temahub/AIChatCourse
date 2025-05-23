@@ -1,5 +1,5 @@
 //
-//  FileManagerUserPersistance.swift
+//  FileManagerUserPersistence.swift
 //  AIChatCourse
 //
 //  Created by Artyom Jalilov on 16/5/25.
@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct FileManagerUserPersistance: LocalUserPersistance {
+struct FileManagerUserPersistence: LocalUserPersistence {
   private let userDocumetnKey = "current_user"
   
   func getCurrentUser() -> UserModel? {

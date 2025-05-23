@@ -9,20 +9,20 @@ import Foundation
 
 protocol UserServices {
   var remote: RemoteUserService { get }
-  var local: LocalUserPersistance { get }
+  var local: LocalUserPersistence { get }
 }
 
 struct MockUserServices: UserServices {
   internal let remote: RemoteUserService
-  internal let local: LocalUserPersistance
+  internal let local: LocalUserPersistence
   
   init(user: UserModel? = nil) {
     self.remote = MockUserService(user: user)
-    self.local = MockUserPersistance(user: user)
+    self.local = MockUserPersistence(user: user)
   }
 }
 
 struct ProductionUserServices: UserServices {
   internal let remote: RemoteUserService = FirebaseUserService()
-  internal let local: LocalUserPersistance = FileManagerUserPersistance()
+  internal let local: LocalUserPersistence = FileManagerUserPersistence()
 }

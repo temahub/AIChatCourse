@@ -1,5 +1,5 @@
 //
-//  SwiftDataLocalAvatarPersistance.swift
+//  SwiftDataLocalAvatarPersistence.swift
 //  AIChatCourse
 //
 //  Created by Artyom Jalilov on 21/5/25.
@@ -9,7 +9,7 @@ import Foundation
 import SwiftData
 
 @MainActor
-struct SwiftDataLocalAvatarPersistance: LocalAvatarPersistance {
+struct SwiftDataLocalAvatarPersistence: LocalAvatarPersistence {
   private let container: ModelContainer
   
   private var mainContext: ModelContext {

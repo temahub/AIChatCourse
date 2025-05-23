@@ -17,6 +17,8 @@ struct ProfileView: View {
   @State private var currentUser: UserModel?
   @State private var myAvatars: [AvatarModel] = []
   @State private var isLoading: Bool = true
+  @State private var showAlert: AnyAppAlert?
+  
   @State private var path: [NavigationPathOption] = []
   
   var body: some View {
@@ -29,6 +31,7 @@ struct ProfileView: View {
       .listStyle(.plain)
       .navigationTitle("Profile")
       .navigationDestinationForCoreModul(path: $path)
+      .showCustomAlert(alert: $showAlert)
       .toolbar {
         ToolbarItem(placement: .topBarTrailing) {
           settingsButton
@@ -140,7 +143,20 @@ struct ProfileView: View {
   }
   
   private func onDeleteAvatar(_ indexSet: IndexSet) {
-    myAvatars.remove(atOffsets: indexSet)
+    guard let index = indexSet.first else { return }
+    let avatar = myAvatars[index]
+    
+    Task {
+      do {
+        try await avatarManager.removeAuthorIdFromAvatar(id: avatar.id)
+        myAvatars.remove(atOffsets: indexSet)
+      } catch {
+        showAlert = AnyAppAlert(
+          title: "Unable to delete avatar.",
+          subtitle: "Please try again."
+        )
+      }
+    }
   }
   
   private func onAvatarPressed(avatar: AvatarModel) {
