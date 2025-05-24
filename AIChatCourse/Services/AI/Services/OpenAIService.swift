@@ -8,6 +8,9 @@
 import SwiftUI
 import OpenAI // Paid option
 
+typealias ChatContent = ChatQuery.ChatCompletionMessageParam.UserMessageParam.Content.VisionContent
+typealias ChatText = ChatQuery.ChatCompletionMessageParam.UserMessageParam.Content.VisionContent.ChatCompletionContentPartTextParam
+
 // Paid option
 struct OpenAIService: AIService {
   var openAI: OpenAI {
@@ -37,7 +40,95 @@ struct OpenAIService: AIService {
     return image
   }
   
+  func generateText(chats: [AIChatModel]) async throws -> AIChatModel {
+    let messages = chats.compactMap({ $0.toOpenAIModel() })
+    
+    let query = ChatQuery(messages: messages, model: .gpt4)
+    
+    let result = try await openAI.chats(query: query)
+    
+    guard
+      let chat = result.choices.first?.message,
+      let model = AIChatModel(chat: chat)
+    else {
+      throw OpenAIError.invalidResponse
+    }
+    
+    return model
+  }
+  
   enum OpenAIError: LocalizedError {
     case invalidResponse
+  }
+}
+
+struct AIChatModel {
+  let role: AIChatRole
+  let message: String
+  
+  init(role: AIChatRole, message: String) {
+    self.role = role
+    self.message = message
+  }
+  
+  init?(chat: ChatResult.Choice.Message) {
+    self.role = AIChatRole(role: chat.role)
+    
+    if let text = chat.content {
+      self.message = text
+    } else {
+      return nil
+    }
+  }
+  
+  func toOpenAIModel() -> ChatQuery.ChatCompletionMessageParam? {
+    ChatQuery.ChatCompletionMessageParam(
+      role: role.openAIRole,
+      content: [ChatContent.chatCompletionContentPartTextParam(ChatText(text: message))]
+    )
+  }
+}
+
+enum AIChatRole {
+  case system, user, assistant, tool
+  
+  init(role: ChatQuery.ChatCompletionMessageParam.Role) {
+    switch role {
+    case .system:
+      self = .system
+    case .user:
+      self = .user
+    case .assistant:
+      self = .assistant
+    case .tool:
+      self = .tool
+    case .developer:
+      self = .tool
+    }
+  }
+  
+  init(role: String) {
+    if role == "system" {
+      self = .system
+    } else if role == "user" {
+      self = .user
+    } else if role == "assistant" {
+      self = .assistant
+    } else {
+      self = .tool
+    }
+  }
+  
+  var openAIRole: ChatQuery.ChatCompletionMessageParam.Role {
+    switch self {
+    case .system:
+      return .system
+    case .user:
+      return .user
+    case .assistant:
+      return .assistant
+    case .tool:
+      return .tool
+    }
   }
 }

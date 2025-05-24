@@ -9,6 +9,7 @@ import SwiftUI
 
 struct ChatVIew: View {
   @Environment(AvatarManager.self) private var avatarManager
+  @Environment(AIManager.self) private var aiManager
   
   @State private var chatMessages: [ChatMessageModel] = ChatMessageModel.mocks
   @State private var avatar: AvatarModel?
@@ -141,23 +142,43 @@ struct ChatVIew: View {
     guard let currentUser, !textFieldText.isEmpty else { return }
     let content = textFieldText
     
-    do {
-      try TextValidationHelper.checkIfTextIsValid(text: content)
-      
-      let message = ChatMessageModel(
-        id: UUID().uuidString,
-        chatID: UUID().uuidString,
-        authorID: currentUser.userId,
-        content: content,
-        seenByIds: nil,
-        dateCreated: .now
-      )
-      
-      chatMessages.append(message)
-      scrollPosition = message.id
-      textFieldText = ""
-    } catch {
-      showAlert = AnyAppAlert(error: error)
+    Task {
+      do {
+        try TextValidationHelper.checkIfTextIsValid(text: content)
+        
+        let newChatMessage = AIChatModel(role: .user, message: content)
+        
+        let message = ChatMessageModel(
+          id: UUID().uuidString,
+          chatID: UUID().uuidString,
+          authorID: currentUser.userId,
+          content: newChatMessage,
+          seenByIds: nil,
+          dateCreated: .now
+        )
+        
+        chatMessages.append(message)
+        scrollPosition = message.id
+        textFieldText = ""
+        
+        let aiChats = chatMessages.compactMap({ $0.content })
+        
+        let response = try await aiManager.generateText(chats: aiChats)
+        
+        let newAIMessage = ChatMessageModel(
+          id: UUID().uuidString,
+          chatID: UUID().uuidString,
+          authorID: avatarId,
+          content: response,
+          seenByIds: nil,
+          dateCreated: .now
+        )
+        
+        chatMessages.append(newAIMessage)
+        
+      } catch {
+        showAlert = AnyAppAlert(error: error)
+      }
     }
   }
   
@@ -189,5 +210,6 @@ struct ChatVIew: View {
   NavigationStack {
     ChatVIew()
       .environment(AvatarManager(remote: MockAvatarService()))
+      .environment(AIManager(service: MockAIService()))
   }
 }
