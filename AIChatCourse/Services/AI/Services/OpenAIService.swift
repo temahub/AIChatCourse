@@ -62,7 +62,7 @@ struct OpenAIService: AIService {
   }
 }
 
-struct AIChatModel {
+struct AIChatModel: Sendable, Codable {
   let role: AIChatRole
   let message: String
   
@@ -89,7 +89,7 @@ struct AIChatModel {
   }
 }
 
-enum AIChatRole {
+enum AIChatRole: String, Sendable, Codable {
   case system, user, assistant, tool
   
   init(role: ChatQuery.ChatCompletionMessageParam.Role) {

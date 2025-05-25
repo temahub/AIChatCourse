@@ -16,7 +16,7 @@ struct MockUserServices: UserServices {
   internal let remote: RemoteUserService
   internal let local: LocalUserPersistence
   
-  init(user: UserModel? = nil) {
+  init(user: UserModel? = UserModel.mock) {
     self.remote = MockUserService(user: user)
     self.local = MockUserPersistence(user: user)
   }

@@ -10,7 +10,7 @@ import Foundation
 struct MockAuthService: AuthService {
   private let currentUser: UserAuthInfo?
   
-  init(user: UserAuthInfo? = nil) {
+  init(user: UserAuthInfo? = UserAuthInfo.mock()) {
     self.currentUser = user
   }
   

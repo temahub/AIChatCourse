@@ -81,7 +81,7 @@ extension UserModel {
   static var mocks: [Self] {
     [
       UserModel(
-        userId: "22222222-2222-2222-2222-222222222222",
+        userId: UserAuthInfo.mock().uid,
         creationDate: Date.from(year: 2023, month: 5, day: 1, hour: 10),
         didCompleteOnboarding: true,
         profileColorHex: "#3357FF" // Cool blue

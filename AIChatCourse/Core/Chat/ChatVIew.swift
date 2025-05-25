@@ -26,6 +26,7 @@ struct ChatVIew: View {
   @State private var showAlert: AnyAppAlert?
   @State private var showChatSettings: AnyAppAlert?
   @State private var showProfileModal: Bool = false
+  @State private var isGeneratingResponse: Bool = false
   
   var avatarId: String = AvatarModel.mock.id
   
@@ -38,11 +39,17 @@ struct ChatVIew: View {
     .navigationTitle(avatar?.name ?? "")
     .toolbar {
       ToolbarItem(placement: .topBarTrailing) {
-        Image(systemName: "ellipsis")
-          .padding(8)
-          .anyButton {
-            onChatSettingsPressed()
+        HStack {
+          if isGeneratingResponse {
+            ProgressView()
           }
+          
+          Image(systemName: "ellipsis")
+            .padding(8)
+            .anyButton {
+              onChatSettingsPressed()
+            }
+        }
       }
     }
     .showCustomAlert(type: .confirmationDialog, alert: $showChatSettings)
@@ -159,44 +166,69 @@ struct ChatVIew: View {
     
     Task {
       do {
+        // Get userId
         let uid = try authManager.getAuthId()
+        // Validate TextField text
         try TextValidationHelper.checkIfTextIsValid(text: content)
         
+        // If chat is nil, create a new chat
         if chat == nil {
-          // If Chat is nil, create a new chat
-          let newChat = ChatModel.new(userId: uid, avatarId: avatarId)
-          try await chatManager.createNewChat(chat: newChat)
-          chat = newChat
+          chat = try await createNewChat(uid: uid)
         }
         
-        let newChatMessage = AIChatModel(role: .user, message: content)
-        let chatId = UUID().uuidString
+        // If there are now chat, throw error (should never happen)
+        guard let chat else {
+          throw ChatViewError.noChat
+        }
         
+        // Create User chat
+        let newChatMessage = AIChatModel(role: .user, message: content)
         let message = ChatMessageModel.newUserMessage(
-          chatId: chatId,
+          chatId: chat.id,
           userId: uid,
           message: newChatMessage
         )
         
+        // Upload User chat
+        try await chatManager.addChatMessage(chatId: chat.id, message: message)
         chatMessages.append(message)
+        
+        // Clear text field & scroll to bottom
         scrollPosition = message.id
         textFieldText = ""
         
+        // Generate AI response
+        isGeneratingResponse = true
         let aiChats = chatMessages.compactMap({ $0.content })
-        
         let response = try await aiManager.generateText(chats: aiChats)
+        
+        // Create AI chat
         let newAIMessage = ChatMessageModel.newAIMessage(
-          chatId: chatId,
+          chatId: chat.id,
           avatarId: avatarId,
           message: response
         )
         
+        // Upload AI chat
+        try await chatManager.addChatMessage(chatId: chat.id, message: newAIMessage)
         chatMessages.append(newAIMessage)
         
       } catch {
         showAlert = AnyAppAlert(error: error)
       }
+      
+      isGeneratingResponse = false
     }
+  }
+  
+  enum ChatViewError: Error {
+    case noChat
+  }
+  
+  private func createNewChat(uid: String) async throws -> ChatModel {
+    let newChat = ChatModel.new(userId: uid, avatarId: avatarId)
+    try await chatManager.createNewChat(chat: newChat)
+    return newChat
   }
   
   private func onChatSettingsPressed() {
@@ -223,7 +255,7 @@ struct ChatVIew: View {
   }
 }
 
-#Preview {
+#Preview("Working chat") {
   NavigationStack {
     ChatVIew()
       .environment(AuthManager(service: MockAuthService()))
@@ -231,5 +263,24 @@ struct ChatVIew: View {
       .environment(AIManager(service: MockAIService()))
       .environment(ChatManager(service: MockChatService()))
       .environment(UserManager(services: MockUserServices()))
+  }
+}
+
+#Preview("Slow AI response") {
+  NavigationStack {
+    ChatVIew()
+      .environment(AuthManager(service: MockAuthService()))
+      .environment(AvatarManager(remote: MockAvatarService()))
+      .environment(AIManager(service: MockAIService(delay: 5)))
+      .environment(ChatManager(service: MockChatService()))
+      .environment(UserManager(services: MockUserServices()))
+  }
+}
+
+#Preview("Failed AI generation") {
+  NavigationStack {
+    ChatVIew()
+      .environment(AIManager(service: MockAIService(delay: 2, showError: true)))
+      .previewEnvironment()
   }
 }

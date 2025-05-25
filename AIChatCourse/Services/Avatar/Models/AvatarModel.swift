@@ -78,13 +78,14 @@ struct AvatarModel: Identifiable, Hashable, Codable, StringIdentifiable {
 
 /// Mocks of AvatarModel
 extension AvatarModel {
-  static var mock: AvatarModel {
+  static var mock: Self {
     mocks[0]
   }
   
-  static var mocks: [AvatarModel] {
+  static var mocks: [Self] {
     [
       AvatarModel(
+        id: "mock_ava_1",
         name: "Alpha",
         characterOption: .alien,
         characterAction: .smiling,
@@ -96,6 +97,7 @@ extension AvatarModel {
       ),
       
       AvatarModel(
+        id: "mock_ava_2",
         name: "Beta",
         characterOption: .dog,
         characterAction: .eating,
@@ -107,6 +109,7 @@ extension AvatarModel {
       ),
       
       AvatarModel(
+        id: "mock_ava_3",
         name: "Gamma",
         characterOption: .cat,
         characterAction: .drinking,
@@ -118,6 +121,7 @@ extension AvatarModel {
       ),
       
       AvatarModel(
+        id: "mock_ava_4",
         name: "Delta",
         characterOption: .woman,
         characterAction: .shopping,

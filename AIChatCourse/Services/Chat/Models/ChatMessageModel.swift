@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct ChatMessageModel: Identifiable {
+struct ChatMessageModel: Identifiable, Sendable, Codable {
   let id: String
   let chatID: String
   let authorID: String?
@@ -35,6 +35,15 @@ struct ChatMessageModel: Identifiable {
     guard let seenByIds else { return false }
     
     return seenByIds.contains(userID)
+  }
+  
+  enum CodingKeys: String, CodingKey {
+    case id
+    case chatID = "chat_id"
+    case authorID = "author_id"
+    case content
+    case seenByIds = "seen_by_ids"
+    case dateCreated = "date_created"
   }
   
   static func newUserMessage(chatId: String, userId: String, message: AIChatModel) -> Self {
@@ -74,7 +83,7 @@ extension ChatMessageModel {
       ChatMessageModel(
         id: "11111111-1111-1111-1111-111111111111",
         chatID: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
-        authorID: "22222222-2222-2222-2222-222222222222",
+        authorID: UserAuthInfo.mock().uid,
         content: AIChatModel(role: .user, message: "Hello, how are you?"),
         seenByIds: ["33333333-3333-3333-3333-333333333333"],
         dateCreated: Date.from(year: 2023, month: 5, day: 1, hour: 10, minute: 15)
@@ -82,7 +91,7 @@ extension ChatMessageModel {
       ChatMessageModel(
         id: "44444444-4444-4444-4444-444444444444",
         chatID: "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
-        authorID: "55555555-5555-5555-5555-555555555555",
+        authorID: AvatarModel.mock.id,
         content: AIChatModel(role: .assistant, message: "I'm doing well, thanks for asking!"),
         seenByIds: ["66666666-6666-6666-6666-666666666666", "77777777-7777-7777-7777-777777777777"],
         dateCreated: Date.from(year: 2023, month: 6, day: 10, hour: 8, minute: 45)
@@ -90,7 +99,7 @@ extension ChatMessageModel {
       ChatMessageModel(
         id: "88888888-8888-8888-8888-888888888888",
         chatID: "cccccccc-cccc-cccc-cccc-cccccccccccc",
-        authorID: "99999999-9999-9999-9999-999999999999",
+        authorID: UserAuthInfo.mock().uid,
         content: AIChatModel(role: .user, message: "Anyone up for a game tonight?"),
         seenByIds: ["00000000-0000-0000-0000-000000000000"],
         dateCreated: Date.from(year: 2023, month: 7, day: 15, hour: 11, minute: 30)
@@ -98,7 +107,7 @@ extension ChatMessageModel {
       ChatMessageModel(
         id: "11111111-1111-1111-1111-111111111112",
         chatID: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
-        authorID: "22222222-2222-2222-2222-222222222222",
+        authorID: AvatarModel.mock.id,
         content: AIChatModel(role: .assistant, message: "Sure, count me in!"),
         seenByIds: ["33333333-3333-3333-3333-333333333333"],
         dateCreated: Date.from(year: 2023, month: 5, day: 1, hour: 10, minute: 16)
@@ -106,7 +115,7 @@ extension ChatMessageModel {
       ChatMessageModel(
         id: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
         chatID: "dddddddd-dddd-dddd-dddd-dddddddddddd",
-        authorID: "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+        authorID: UserAuthInfo.mock().uid,
         content: AIChatModel(role: .user, message: "This is the sample text. This is the sample text. This is the sample text. This is the sample text. This is the sample text."),
         seenByIds: nil, // No one has seen the message yet
         dateCreated: Date.from(year: 2023, month: 8, day: 20, hour: 14)
