@@ -36,6 +36,28 @@ struct ChatMessageModel: Identifiable {
     
     return seenByIds.contains(userID)
   }
+  
+  static func newUserMessage(chatId: String, userId: String, message: AIChatModel) -> Self {
+    ChatMessageModel(
+      id: UUID().uuidString,
+      chatID: chatId,
+      authorID: userId,
+      content: message,
+      seenByIds: [userId],
+      dateCreated: .now
+    )
+  }
+  
+  static func newAIMessage(chatId: String, avatarId: String, message: AIChatModel) -> Self {
+    ChatMessageModel(
+      id: UUID().uuidString,
+      chatID: chatId,
+      authorID: avatarId,
+      content: message,
+      seenByIds: [],
+      dateCreated: .now
+    )
+  }
 }
 
 extension ChatMessageModel {

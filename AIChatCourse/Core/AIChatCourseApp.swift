@@ -20,6 +20,7 @@ struct AIChatCourseApp: App {
         .environment(delegate.dependencies.userManager)
         .environment(delegate.dependencies.aiManager)
         .environment(delegate.dependencies.avatarManager)
+        .environment(delegate.dependencies.chatManager)
     }
   }
 }
@@ -43,12 +44,14 @@ struct Dependencies {
   let userManager: UserManager
   let aiManager: AIManager
   let avatarManager: AvatarManager
+  let chatManager: ChatManager
   
   init() {
     authManager = AuthManager(service: FirebaseAuthService())
     userManager = UserManager(services: ProductionUserServices())
     aiManager = AIManager(service: OpenAIService())
     avatarManager = AvatarManager(remote: FirebaseAvatarService(), local: SwiftDataLocalAvatarPersistence())
+    chatManager = ChatManager(service: FirebaseChatService())
   }
 }
 
@@ -60,5 +63,6 @@ extension View {
       .environment(AuthManager(service: MockAuthService(user: .mock())))
       .environment(AvatarManager(remote: MockAvatarService()))
       .environment(AppState())
+      .environment(ChatManager(service: MockChatService()))
   }
 }

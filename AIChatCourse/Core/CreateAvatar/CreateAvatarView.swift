@@ -178,16 +178,12 @@ struct CreateAvatarView: View {
         try TextValidationHelper.checkIfTextIsValid(text: avatarName)
         let uid = try authManager.getAuthId()
         
-        let avatar = AvatarModel(
-          id: UUID().uuidString,
+        let avatar = AvatarModel.newAvatar(
           name: avatarName,
-          characterOption: characterOption,
-          characterAction: characterAction,
-          characterLocation: characterLocation,
-          profileImageName: nil,
-          authorID: uid,
-          dateCreated: .now,
-          clickCount: 0
+          option: characterOption,
+          action: characterAction,
+          location: characterLocation,
+          authorId: uid
         )
         
         // UPLOAD!

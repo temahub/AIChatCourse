@@ -10,6 +10,7 @@ import SwiftUI
 struct ChatBubbleViewBuilder: View {
   var message: ChatMessageModel = .mock
   var isCurrentUser: Bool = false
+  var currentUserProfileColor: Color = .accent
   var imageName: String?
   var onImgaePressed: (() -> Void)?
   
@@ -17,7 +18,7 @@ struct ChatBubbleViewBuilder: View {
     ChatBubbleView(
       text: message.content?.message ?? "",
       textColor: isCurrentUser ? .white : .primary,
-      backgroundColor: isCurrentUser ? .accent : Color(uiColor: .systemGray6),
+      backgroundColor: isCurrentUser ? currentUserProfileColor : Color(uiColor: .systemGray6),
       showImage: !isCurrentUser,
       imageName: imageName,
       onImgaePressed: onImgaePressed
@@ -32,10 +33,8 @@ struct ChatBubbleViewBuilder: View {
   ScrollView {
     VStack(spacing: 24) {
       ChatBubbleViewBuilder()
-      ChatBubbleViewBuilder(message: ChatMessageModel.mockMoreText, isCurrentUser: true)
-        .background(.cyan)
+      ChatBubbleViewBuilder(message: ChatMessageModel.mockMoreText, isCurrentUser: true, currentUserProfileColor: .green)
       ChatBubbleViewBuilder(message: ChatMessageModel.mockMoreText)
-        .background(.cyan)
     }
     .padding(12)
   }

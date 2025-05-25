@@ -60,6 +60,20 @@ struct AvatarModel: Identifiable, Hashable, Codable, StringIdentifiable {
   mutating func updateProfileImage(imageName: String) {
     profileImageName = imageName
   }
+  
+  static func newAvatar(name: String, option: CharacterOption, action: CharacterAction, location: CharacterLocation, authorId: String) -> Self {
+    AvatarModel(
+      id: UUID().uuidString,
+      name: name,
+      characterOption: option,
+      characterAction: action,
+      characterLocation: location,
+      profileImageName: nil,
+      authorID: authorId,
+      dateCreated: .now,
+      clickCount: 0
+    )
+  }
 }
 
 /// Mocks of AvatarModel

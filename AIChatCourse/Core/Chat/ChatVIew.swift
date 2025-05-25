@@ -8,14 +8,20 @@
 import SwiftUI
 
 struct ChatVIew: View {
+  @Environment(UserManager.self) private var userManager
+  @Environment(AuthManager.self) private var authManager
   @Environment(AvatarManager.self) private var avatarManager
   @Environment(AIManager.self) private var aiManager
+  @Environment(ChatManager.self) private var chatManager
   
   @State private var chatMessages: [ChatMessageModel] = ChatMessageModel.mocks
   @State private var avatar: AvatarModel?
-  @State private var currentUser: UserModel? = .mock
+  @State private var currentUser: UserModel?
+  @State private var chat: ChatModel?
+  
   @State private var textFieldText: String = ""
   @State private var scrollPosition: String?
+  @State private var currentUserProfileColor: Color = .accent
   
   @State private var showAlert: AnyAppAlert?
   @State private var showChatSettings: AnyAppAlert?
@@ -29,7 +35,7 @@ struct ChatVIew: View {
       textFieldSection
     }
     .navigationBarTitleDisplayMode(.inline)
-    .navigationTitle(avatar?.name ?? "Chat")
+    .navigationTitle(avatar?.name ?? "")
     .toolbar {
       ToolbarItem(placement: .topBarTrailing) {
         Image(systemName: "ellipsis")
@@ -49,16 +55,20 @@ struct ChatVIew: View {
     .task {
       await loadAvatar()
     }
+    .onAppear {
+      loadCurrentUser()
+    }
   }
   
   private var scrollViewSection: some View {
     ScrollView {
       LazyVStack(spacing: 24) {
         ForEach(chatMessages) { message in
-          let isCurrentUser = message.authorID == currentUser?.userId
+          let isCurrentUser = message.authorID == authManager.auth?.uid
           ChatBubbleViewBuilder(
             message: message,
             isCurrentUser: isCurrentUser,
+            currentUserProfileColor: currentUserProfileColor,
             imageName: isCurrentUser ? nil : avatar?.profileImageName,
             onImgaePressed: onAvatarImagePressed
           )
@@ -113,6 +123,11 @@ struct ChatVIew: View {
       .background(Color(uiColor: .secondarySystemBackground))
   }
   
+  private func loadCurrentUser() {
+    currentUser = userManager.currentUser
+    currentUserProfileColor = currentUser?.profileColorCalculated ?? .accent
+  }
+  
   private func loadAvatar() async {
     do {
       let avatar = try await avatarManager.getAvatar(id: avatarId)
@@ -139,22 +154,28 @@ struct ChatVIew: View {
   }
   
   private func onSendMessagePressed() {
-    guard let currentUser, !textFieldText.isEmpty else { return }
+    guard !textFieldText.isEmpty else { return }
     let content = textFieldText
     
     Task {
       do {
+        let uid = try authManager.getAuthId()
         try TextValidationHelper.checkIfTextIsValid(text: content)
         
-        let newChatMessage = AIChatModel(role: .user, message: content)
+        if chat == nil {
+          // If Chat is nil, create a new chat
+          let newChat = ChatModel.new(userId: uid, avatarId: avatarId)
+          try await chatManager.createNewChat(chat: newChat)
+          chat = newChat
+        }
         
-        let message = ChatMessageModel(
-          id: UUID().uuidString,
-          chatID: UUID().uuidString,
-          authorID: currentUser.userId,
-          content: newChatMessage,
-          seenByIds: nil,
-          dateCreated: .now
+        let newChatMessage = AIChatModel(role: .user, message: content)
+        let chatId = UUID().uuidString
+        
+        let message = ChatMessageModel.newUserMessage(
+          chatId: chatId,
+          userId: uid,
+          message: newChatMessage
         )
         
         chatMessages.append(message)
@@ -164,14 +185,10 @@ struct ChatVIew: View {
         let aiChats = chatMessages.compactMap({ $0.content })
         
         let response = try await aiManager.generateText(chats: aiChats)
-        
-        let newAIMessage = ChatMessageModel(
-          id: UUID().uuidString,
-          chatID: UUID().uuidString,
-          authorID: avatarId,
-          content: response,
-          seenByIds: nil,
-          dateCreated: .now
+        let newAIMessage = ChatMessageModel.newAIMessage(
+          chatId: chatId,
+          avatarId: avatarId,
+          message: response
         )
         
         chatMessages.append(newAIMessage)
@@ -209,7 +226,10 @@ struct ChatVIew: View {
 #Preview {
   NavigationStack {
     ChatVIew()
+      .environment(AuthManager(service: MockAuthService()))
       .environment(AvatarManager(remote: MockAvatarService()))
       .environment(AIManager(service: MockAIService()))
+      .environment(ChatManager(service: MockChatService()))
+      .environment(UserManager(services: MockUserServices()))
   }
 }
