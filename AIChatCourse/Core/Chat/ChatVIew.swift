@@ -14,10 +14,12 @@ struct ChatVIew: View {
   @Environment(AIManager.self) private var aiManager
   @Environment(ChatManager.self) private var chatManager
   
-  @State private var chatMessages: [ChatMessageModel] = ChatMessageModel.mocks
+  @State private var chatMessages: [ChatMessageModel] = []
   @State private var avatar: AvatarModel?
   @State private var currentUser: UserModel?
   @State private var chat: ChatModel?
+  
+  @State private var chatListenerTask: Task<Void, Never>?
   
   @State private var textFieldText: String = ""
   @State private var scrollPosition: String?
@@ -61,6 +63,10 @@ struct ChatVIew: View {
     }
     .task {
       await loadAvatar()
+    }
+    .task {
+      await loadChat()
+      await listenForChatMessages()
     }
     .onAppear {
       loadCurrentUser()
@@ -146,6 +152,40 @@ struct ChatVIew: View {
     }
   }
   
+  private func loadChat() async {
+    do {
+      let uid = try authManager.getAuthId()
+      chat = try await chatManager.getChat(userId: uid, avatarId: avatarId)
+    } catch {
+      print("Error loading chat.")
+    }
+  }
+  
+  private func getChatId() throws -> String {
+    guard let chat else {
+      throw ChatViewError.noChat
+    }
+    
+    return chat.id
+  }
+  
+  private func listenForChatMessages() async {
+    chatListenerTask?.cancel()
+    chatListenerTask = Task {
+      do {
+        let chatId = try getChatId()
+        
+        for try await value in chatManager.streamChatMessages(chatId: chatId) {
+          chatMessages = value.sorted(by: { $0.dateCreatedCalculated < $1.dateCreatedCalculated })
+          scrollPosition = chatMessages.last?.id
+        }
+        
+      } catch {
+        print("Error to attach stream chat messages.")
+      }
+    }
+  }
+  
   private func profileModal(avatar: AvatarModel) -> some View {
     ProfileModalView(
       imageName: avatar.profileImageName,
@@ -191,15 +231,20 @@ struct ChatVIew: View {
         
         // Upload User chat
         try await chatManager.addChatMessage(chatId: chat.id, message: message)
-        chatMessages.append(message)
-        
-        // Clear text field & scroll to bottom
-        scrollPosition = message.id
         textFieldText = ""
         
         // Generate AI response
         isGeneratingResponse = true
-        let aiChats = chatMessages.compactMap({ $0.content })
+        var aiChats = chatMessages.compactMap({ $0.content })
+        
+        if let avatarDescription = avatar?.characterDescription {
+          let systemMessage = AIChatModel(
+            role: .system,
+            message: "You are a \(avatarDescription) with the intelligence of an AI. We are having a VERY casual conversation. You are my friend."
+          )
+          aiChats.insert(systemMessage, at: 0)
+        }
+        
         let response = try await aiManager.generateText(chats: aiChats)
         
         // Create AI chat
@@ -211,7 +256,6 @@ struct ChatVIew: View {
         
         // Upload AI chat
         try await chatManager.addChatMessage(chatId: chat.id, message: newAIMessage)
-        chatMessages.append(newAIMessage)
         
       } catch {
         showAlert = AnyAppAlert(error: error)
@@ -228,6 +272,13 @@ struct ChatVIew: View {
   private func createNewChat(uid: String) async throws -> ChatModel {
     let newChat = ChatModel.new(userId: uid, avatarId: avatarId)
     try await chatManager.createNewChat(chat: newChat)
+    
+    defer {
+      Task {
+        await listenForChatMessages()
+      }
+    }
+    
     return newChat
   }
   

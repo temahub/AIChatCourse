@@ -6,8 +6,9 @@
 //
 
 import Foundation
+import IdentifiableByString
 
-struct ChatModel: Identifiable, Sendable, Codable {
+struct ChatModel: Identifiable, StringIdentifiable, Sendable, Codable {
   let id: String
   let userID: String
   let avatarID: String
@@ -22,9 +23,13 @@ struct ChatModel: Identifiable, Sendable, Codable {
     case dateModified = "date_modified"
   }
   
-  static func new(userId: String, avatarId: String, ) -> Self {
+  static func chatId(userId: String, avatarId: String) -> String {
+    "\(userId)_\(avatarId)"
+  }
+  
+  static func new(userId: String, avatarId: String) -> Self {
     ChatModel(
-      id: "\(userId)_\(avatarId)",
+      id: chatId(userId: userId, avatarId: avatarId),
       userID: userId,
       avatarID: avatarId,
       dateCreated: .now,

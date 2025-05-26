@@ -31,6 +31,10 @@ struct ChatMessageModel: Identifiable, Sendable, Codable {
     self.dateCreated = dateCreated
   }
   
+  var dateCreatedCalculated: Date {
+    dateCreated ?? .distantPast
+  }
+  
   func  hasBeenSeenBy(userID: String) -> Bool {
     guard let seenByIds else { return false }
     
