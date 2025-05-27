@@ -160,7 +160,7 @@ struct ProfileView: View {
   }
   
   private func onAvatarPressed(avatar: AvatarModel) {
-    path.append(.chat(avatarId: avatar.id))
+    path.append(.chat(avatarId: avatar.id, chat: nil))
   }
 }
 

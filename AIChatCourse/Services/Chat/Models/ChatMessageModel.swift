@@ -6,8 +6,9 @@
 //
 
 import Foundation
+import IdentifiableByString
 
-struct ChatMessageModel: Identifiable, Sendable, Codable {
+struct ChatMessageModel: Identifiable, StringIdentifiable, Sendable, Codable {
   let id: String
   let chatID: String
   let authorID: String?

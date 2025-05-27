@@ -8,10 +8,12 @@
 import SwiftUI
 
 struct ChatsView: View {
+  @Environment(AuthManager.self) private var authManager
   @Environment(AvatarManager.self) private var avatarManager
+  @Environment(ChatManager.self) private var chatManager
   
-  @State private var chats: [ChatModel] = ChatModel.mocks
-  @State private var recentAvatars: [AvatarModel] = AvatarModel.mocks
+  @State private var chats: [ChatModel] = []
+  @State private var recentAvatars: [AvatarModel] = []
   @State private var path: [NavigationPathOption] = []
   
   var body: some View {
@@ -28,6 +30,9 @@ struct ChatsView: View {
       .navigationDestinationForCoreModul(path: $path)
       .onAppear {
         loadRecentAvatars()
+      }
+      .task {
+        await loadChats()
       }
     }
   }
@@ -79,15 +84,13 @@ struct ChatsView: View {
         ForEach(chats.indices, id: \.self) { index in
           let chat = chats[index]
           ChatRowCellViewBuilder(
-            currentUserId: nil, // Add cuid
+            currentUserId: authManager.auth?.uid,
             chat: chat,
             getAvatar: {
-              try? await Task.sleep(for: .seconds(1))
-              return AvatarModel.mocks.randomElement()!
+              try? await avatarManager.getAvatar(id: chat.avatarID)
             },
             getLastChatMessage: {
-              try? await Task.sleep(for: .seconds(2))
-              return ChatMessageModel.mocks.randomElement()!
+              try? await chatManager.getLastChatMessage(chatId: chat.id)
             }
           )
           .anyButton(.highlight, action: {
@@ -110,16 +113,28 @@ struct ChatsView: View {
     }
   }
   
+  private func loadChats() async {
+    do {
+      let uid = try authManager.getAuthId()
+      chats = try await chatManager.getAllChats(userId: uid)
+        .sortedByKeyPath(keyPath: \.dateModified, ascending: false)
+    } catch {
+      print("Failed to load chats: \(error)")
+    }
+  }
+  
   private func onChatPressed(chat: ChatModel) {
-    path.append(.chat(avatarId: chat.avatarID))
+    path.append(.chat(avatarId: chat.avatarID, chat: chat))
   }
   
   private func onAvatarPressed(avatar: AvatarModel) {
-    path.append(.chat(avatarId: avatar.id))
+    path.append(.chat(avatarId: avatar.id, chat: nil))
   }
 }
 
 #Preview {
   ChatsView()
+    .environment(AuthManager(service: MockAuthService()))
     .environment(AvatarManager(remote: MockAvatarService()))
+    .environment(ChatManager(service: MockChatService()))
 }

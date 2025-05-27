@@ -173,7 +173,7 @@ struct ExploreVIew: View {
   }
   
   private func onAvatarPressed(avatar: AvatarModel) {
-    path.append(.chat(avatarId: avatar.id))
+    path.append(.chat(avatarId: avatar.id, chat: nil))
   }
   
   private func onCategoryPressed(category: CharacterOption, imageName: String) {

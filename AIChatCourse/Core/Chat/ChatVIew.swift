@@ -17,7 +17,7 @@ struct ChatVIew: View {
   @State private var chatMessages: [ChatMessageModel] = []
   @State private var avatar: AvatarModel?
   @State private var currentUser: UserModel?
-  @State private var chat: ChatModel?
+  @State var chat: ChatModel?
   
   @State private var chatListenerTask: Task<Void, Never>?
   
@@ -176,7 +176,7 @@ struct ChatVIew: View {
         let chatId = try getChatId()
         
         for try await value in chatManager.streamChatMessages(chatId: chatId) {
-          chatMessages = value.sorted(by: { $0.dateCreatedCalculated < $1.dateCreatedCalculated })
+          chatMessages = value.sortedByKeyPath(keyPath: \.dateCreatedCalculated, ascending: true)
           scrollPosition = chatMessages.last?.id
         }
         
