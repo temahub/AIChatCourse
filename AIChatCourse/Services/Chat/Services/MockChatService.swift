@@ -7,7 +7,30 @@
 
 import Foundation
 
-struct MockChatService: ChatService {
+@MainActor
+class MockChatService: ChatService {
+  let chat: [ChatModel]
+  @Published var messages: [ChatMessageModel]
+  let delay: Double
+  let showError: Bool
+  private var taskListener: Task<Void, Error>?
+  
+  init(
+    chat: [ChatModel] = ChatModel.mocks,
+    messages: [ChatMessageModel] = ChatMessageModel.mocks,
+    delay: Double = 0.0,
+    showError: Bool = false
+  ) {
+    self.chat = chat
+    self.messages = messages
+    self.delay = delay
+    self.showError = showError
+  }
+  
+  deinit {
+    taskListener?.cancel()
+  }
+  
   func createNewChat(chat: ChatModel) async throws {
     
   }
@@ -21,7 +44,7 @@ struct MockChatService: ChatService {
   }
   
   func addChatMessage(chatId: String, message: ChatMessageModel) async throws {
-    
+    messages.append(message)
   }
   
   func getLastChatMessage(chatId: String) async throws -> ChatMessageModel? {
@@ -29,8 +52,15 @@ struct MockChatService: ChatService {
   }
   
   func streamChatMessages(chatId: String) -> AsyncThrowingStream<[ChatMessageModel], Error> {
-    AsyncThrowingStream { _ in
+    AsyncThrowingStream { continuation in
+      continuation.yield(messages)
       
+      taskListener?.cancel()
+      taskListener = Task {
+        for await _ in $messages.values {
+          continuation.yield(messages)
+        }
+      }
     }
   }
   
