@@ -29,6 +29,10 @@ class ChatManager {
     try await service.getAllChats(userId: userId)
   }
   
+  func markChatMessageAsSeen(chatId: String, messageId: String, userId: String) async throws {
+    try await service.markChatMessageAsSeen(chatId: chatId, messageId: messageId, userId: userId)
+  }
+  
   func addChatMessage(chatId: String, message: ChatMessageModel) async throws {
     try await service.addChatMessage(chatId: chatId, message: message)
   }

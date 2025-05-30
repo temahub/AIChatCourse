@@ -62,6 +62,12 @@ struct FirebaseChatService: ChatService {
     return messages.first
   }
   
+  func markChatMessageAsSeen(chatId: String, messageId: String, userId: String) async throws {
+    try await messagesCollection(chatId: chatId).document(messageId).updateData([
+      ChatMessageModel.CodingKeys.seenByIds.rawValue: FieldValue.arrayUnion([userId])
+    ])
+  }
+  
   func streamChatMessages(chatId: String) -> AsyncThrowingStream<[ChatMessageModel], Error> {
     messagesCollection(chatId: chatId).streamAllDocuments()
   }

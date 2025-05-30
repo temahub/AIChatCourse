@@ -43,6 +43,10 @@ class MockChatService: ChatService {
     ChatModel.mocks
   }
   
+  func markChatMessageAsSeen(chatId: String, messageId: String, userId: String) async throws {
+    
+  }
+  
   func addChatMessage(chatId: String, message: ChatMessageModel) async throws {
     messages.append(message)
   }
