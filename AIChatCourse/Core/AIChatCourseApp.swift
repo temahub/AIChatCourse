@@ -32,10 +32,20 @@ class AppDelegate: NSObject, UIApplicationDelegate {
                    didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
     FirebaseApp.configure()
     
-    dependencies = Dependencies()
+    #if MOCK
+    dependencies = Dependencies(config: .mock(signedIn: true))
+    #elseif DEV
+    dependencies = Dependencies(config: .dev)
+    #else
+    dependencies = Dependencies(config: .prod)
+    #endif
     
     return true
   }
+}
+
+enum BuildConfiguration {
+  case mock(signedIn: Bool), dev, prod
 }
 
 @MainActor
@@ -46,12 +56,32 @@ struct Dependencies {
   let avatarManager: AvatarManager
   let chatManager: ChatManager
   
-  init() {
-    authManager = AuthManager(service: FirebaseAuthService())
-    userManager = UserManager(services: ProductionUserServices())
-    aiManager = AIManager(service: OpenAIService())
-    avatarManager = AvatarManager(remote: FirebaseAvatarService(), local: SwiftDataLocalAvatarPersistence())
-    chatManager = ChatManager(service: FirebaseChatService())
+  init(config: BuildConfiguration) {
+    
+    // Mock - mock dependencies
+    // Development - production dependencies + some extra dev tools
+    // Production - production dependencies
+    
+    switch config {
+    case .mock(signedIn: let signedIn):
+      authManager = AuthManager(service: MockAuthService(user: signedIn ? .mock() : nil))
+      userManager = UserManager(services: MockUserServices(user: signedIn ? .mock : nil))
+      aiManager = AIManager(service: MockAIService())
+      avatarManager = AvatarManager(remote: MockAvatarService(), local: MockLocalAvatarPersistence())
+      chatManager = ChatManager(service: MockChatService())
+    case .dev:
+      authManager = AuthManager(service: FirebaseAuthService())
+      userManager = UserManager(services: ProductionUserServices())
+      aiManager = AIManager(service: OpenAIService())
+      avatarManager = AvatarManager(remote: FirebaseAvatarService(), local: SwiftDataLocalAvatarPersistence())
+      chatManager = ChatManager(service: FirebaseChatService())
+    case .prod:
+      authManager = AuthManager(service: FirebaseAuthService())
+      userManager = UserManager(services: ProductionUserServices())
+      aiManager = AIManager(service: OpenAIService())
+      avatarManager = AvatarManager(remote: FirebaseAvatarService(), local: SwiftDataLocalAvatarPersistence())
+      chatManager = ChatManager(service: FirebaseChatService())
+    }
   }
 }
 
