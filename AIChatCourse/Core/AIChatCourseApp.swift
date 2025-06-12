@@ -30,7 +30,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
   
   func application(_ application: UIApplication,
                    didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
-    FirebaseApp.configure()
+//    FirebaseApp.configure()
     
     let config: BuildConfiguration
     
@@ -54,7 +54,7 @@ enum BuildConfiguration {
   
   func configure() {
     switch self {
-    case .mock(let signedIn):
+    case .mock:
       // Mock build does not run Firebase
       break
     case .dev:

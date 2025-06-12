@@ -18,6 +18,15 @@ struct ExploreVIew: View {
   @State private var isLoadingPopular: Bool = true
   
   @State private var path: [NavigationPathOption] = []
+  @State private var showDevSettings: Bool = false
+  
+  private var showDevSettingsButton: Bool {
+    #if DEV || MOCK
+    return true
+    #else
+    return false
+    #endif
+  }
   
   var body: some View {
     NavigationStack(path: $path) {
@@ -44,6 +53,16 @@ struct ExploreVIew: View {
       }
       .buttonStyle(BorderlessButtonStyle())
       .navigationTitle("Explore")
+      .toolbar(content: {
+        ToolbarItem(placement: .topBarLeading) {
+          if showDevSettingsButton {
+            devSettingsButton
+          }
+        }
+      })
+      .sheet(isPresented: $showDevSettings, content: {
+        DevSettingsView()
+      })
       .listStyle(.plain)
       .navigationDestinationForCoreModul(path: $path)
       .task {
@@ -53,6 +72,18 @@ struct ExploreVIew: View {
         await loadPopularAvatars()
       }
     }
+  }
+  
+  private var devSettingsButton: some View {
+    Text("DEV 🤫")
+      .badgeButton()
+      .anyButton(.press) {
+        onDevSettingsPressed()
+      }
+  }
+  
+  private func onDevSettingsPressed() {
+    showDevSettings = true
   }
   
   private var loadingIndicator: some View {
@@ -210,14 +241,17 @@ struct ExploreVIew: View {
 #Preview("Has data") {
   ExploreVIew()
     .environment(AvatarManager(remote: MockAvatarService()))
+    .previewEnvironment()
 }
 
 #Preview("No data") {
   ExploreVIew()
     .environment(AvatarManager(remote: MockAvatarService(avatars: [], delay: 2.0)))
+    .previewEnvironment()
 }
 
 #Preview("Slow loading") {
   ExploreVIew()
     .environment(AvatarManager(remote: MockAvatarService(delay: 10)))
+    .previewEnvironment()
 }
