@@ -32,13 +32,18 @@ class AppDelegate: NSObject, UIApplicationDelegate {
                    didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
     FirebaseApp.configure()
     
+    let config: BuildConfiguration
+    
     #if MOCK
-    dependencies = Dependencies(config: .mock(signedIn: true))
+    config = .mock(signedIn: true)
     #elseif DEV
-    dependencies = Dependencies(config: .dev)
+    config = .dev
     #else
-    dependencies = Dependencies(config: .prod)
+    config = .prod
     #endif
+    
+    config.configure()
+    dependencies = Dependencies(config: config)
     
     return true
   }
@@ -46,6 +51,22 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 
 enum BuildConfiguration {
   case mock(signedIn: Bool), dev, prod
+  
+  func configure() {
+    switch self {
+    case .mock(let signedIn):
+      // Mock build does not run Firebase
+      break
+    case .dev:
+      let plist = Bundle.main.path(forResource: "GoogleService-Info-Dev", ofType: "plist")!
+      let options = FirebaseOptions(contentsOfFile: plist)!
+      FirebaseApp.configure(options: options)
+    case .prod:
+      let plist = Bundle.main.path(forResource: "GoogleService-Info-Prod", ofType: "plist")!
+      let options = FirebaseOptions(contentsOfFile: plist)!
+      FirebaseApp.configure(options: options)
+    }
+  }
 }
 
 @MainActor
