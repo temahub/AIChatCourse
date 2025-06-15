@@ -93,7 +93,7 @@ struct Dependencies {
       avatarManager = AvatarManager(remote: MockAvatarService(), local: MockLocalAvatarPersistence())
       chatManager = ChatManager(service: MockChatService())
       logManager = LogManager(services: [
-        ConsoleService()
+        ConsoleService(printParameters: true)
       ])
     case .dev:
       authManager = AuthManager(service: FirebaseAuthService())
