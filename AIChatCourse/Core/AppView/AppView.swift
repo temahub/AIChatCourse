@@ -13,6 +13,7 @@ import SwiftUI
 struct AppView: View {
   @Environment(AuthManager.self) private var authManager
   @Environment(UserManager.self) private var userhManager
+  @Environment(LogManager.self) private var logManager
   @State var appState: AppState = AppState()
   
   var body: some View {
@@ -28,6 +29,15 @@ struct AppView: View {
     .environment(appState)
     .task {
       await checkUserStatus()
+    }
+    .onAppear {
+      let event = AnyLoggableEvent(
+        eventName: "MyNewEvent",
+        parameters: UserModel.mock.eventParameters,
+        type: .analytic
+      )
+      
+      logManager.trackEvent(event: event)
     }
     .onChange(of: appState.showTabBar) { _, newValue in
       if !newValue {
@@ -72,10 +82,12 @@ struct AppView: View {
   AppView(appState: AppState(showTabBar: true))
     .environment(UserManager(services: MockUserServices(user: .mock)))
     .environment(AuthManager(service: MockAuthService(user: .mock())))
+    .previewEnvironment()
 }
 
 #Preview("AppView - Onboarding") {
   AppView(appState: AppState(showTabBar: false))
     .environment(UserManager(services: MockUserServices(user: nil)))
     .environment(AuthManager(service: MockAuthService(user: nil)))
+    .previewEnvironment()
 }

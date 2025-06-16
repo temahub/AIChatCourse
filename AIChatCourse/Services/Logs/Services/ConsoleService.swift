@@ -78,9 +78,9 @@ struct ConsoleService: LogService {
     logger.log(level: .analytic, message: string)
   }
   
-  func addUserProperties(dict: [String: Any]) {
+  func addUserProperties(dict: [String: Any], isHighPriority: Bool) {
     var string = """
-      Log User Properties
+      Log User Properties (isHighPriority: \(isHighPriority.description))
       """
     
     if printParameters {
