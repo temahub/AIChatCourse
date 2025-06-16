@@ -102,7 +102,7 @@ struct Dependencies {
       avatarManager = AvatarManager(remote: FirebaseAvatarService(), local: SwiftDataLocalAvatarPersistence())
       chatManager = ChatManager(service: FirebaseChatService())
       logManager = LogManager(services: [
-        ConsoleService(), FirebaseAnalyticsService()
+        ConsoleService(), FirebaseAnalyticsService(), MixpanelService(token: Keys.mixpanel, loggingEnabled: false)
       ])
     case .prod:
       authManager = AuthManager(service: FirebaseAuthService())
@@ -111,7 +111,7 @@ struct Dependencies {
       avatarManager = AvatarManager(remote: FirebaseAvatarService(), local: SwiftDataLocalAvatarPersistence())
       chatManager = ChatManager(service: FirebaseChatService())
       logManager = LogManager(services: [
-        FirebaseAnalyticsService()
+        FirebaseAnalyticsService(), MixpanelService(token: Keys.mixpanel, loggingEnabled: false)
       ])
     }
   }
