@@ -27,17 +27,9 @@ struct AppView: View {
       }
     )
     .environment(appState)
+    .screenAppearAnalytics(name: "AppView")
     .task {
       await checkUserStatus()
-    }
-    .onAppear {
-      let event = AnyLoggableEvent(
-        eventName: "MyNewEvent",
-        parameters: UserModel.mock.eventParameters,
-        type: .analytic
-      )
-      
-      logManager.trackEvent(event: event)
     }
     .onChange(of: appState.showTabBar) { _, newValue in
       if !newValue {
@@ -51,28 +43,73 @@ struct AppView: View {
   private func checkUserStatus() async {
     if let user = authManager.auth {
       /// User is authenticated
-      print("User is already authenticated: \(user.uid)")
+      logManager.trackEvent(event: Event.existingAuthStart)
       
       do {
         try await userhManager.logIn(auth: user, isNewUser: false)
       } catch {
-        print("Failed to lig in to auth to existing user: \(error)")
+        logManager.trackEvent(event: Event.existingAuthFail(error: error))
         try? await Task.sleep(for: .seconds(5))
         await checkUserStatus()
       }
     } else {
       /// User is not authenticated
+      logManager.trackEvent(event: Event.anonAuthStart)
       do {
         let result = try await authManager.signInAnonymously()
         
         // log in to app
-        print("Sign in anonymous success: \(result.user.uid)")
+        logManager.trackEvent(event: Event.anonAuthSuccess)
         // log in
         try await userhManager.logIn(auth: result.user, isNewUser: result.isNewUser)
       } catch {
-        print("Failed to sign in anonymously and log in: \(error)")
+        logManager.trackEvent(event: Event.anonAuthFail(error: error))
         try? await Task.sleep(for: .seconds(5))
         await checkUserStatus()
+      }
+    }
+  }
+}
+
+extension AppView {
+  private enum Event: LoggableEvent {
+    case existingAuthStart
+    case existingAuthFail(error: Error)
+    
+    case anonAuthStart
+    case anonAuthSuccess
+    case anonAuthFail(error: Error)
+    
+    var eventName: String {
+      switch self {
+      case .existingAuthStart:
+        return "AppView_ExisitngAuthStart"
+      case .existingAuthFail:
+        return "AppView_ExistingAuthFail"
+      case .anonAuthStart:
+        return "AppView_AnonAuthStart"
+      case .anonAuthSuccess:
+        return "AppView_AnonAuthSuccess"
+      case .anonAuthFail:
+        return "AppView_AnonAuthFail"
+      }
+    }
+    
+    var parameters: [String: Any]? {
+      switch self {
+      case .existingAuthFail(error: let error), .anonAuthFail(error: let error):
+        return error.eventParameters
+      default:
+        return nil
+      }
+    }
+    
+    var type: LogType {
+      switch self {
+      case .existingAuthFail, .anonAuthFail:
+        return .severe
+      default:
+        return .analytic
       }
     }
   }

@@ -48,6 +48,8 @@ struct MixpanelService: LogService {
   }
   
   func trackEvent(event: any LoggableEvent) {
+    guard event.type != .info else { return }
+    
     var eventProperties: [String: MixpanelType] = [:]
     
     if let parameters = event.parameters {
