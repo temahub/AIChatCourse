@@ -39,6 +39,20 @@ struct ChatModel: Identifiable, StringIdentifiable, Sendable, Codable, Hashable 
 }
 
 extension ChatModel {
+  var eventParameters: [String: Any] {
+    let dict: [String: Any?] = [
+      "chat_\(CodingKeys.id.rawValue)": id,
+      "chat_\(CodingKeys.userID.rawValue)": userID,
+      "chat_\(CodingKeys.avatarID.rawValue)": avatarID,
+      "chat_\(CodingKeys.dateCreated.rawValue)": dateCreated,
+      "chat_\(CodingKeys.dateModified.rawValue)": dateModified
+    ]
+    
+    return dict.compactMapValues({ $0 })
+  }
+}
+
+extension ChatModel {
   static var mock: Self {
     mocks[0]
   }

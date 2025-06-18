@@ -84,6 +84,11 @@ struct AIChatModel: Sendable, Codable {
     }
   }
   
+  enum CodingKeys: String, CodingKey {
+    case role
+    case message
+  }
+  
   fileprivate func toOpenAIModel() -> ChatCompletion? {
     switch role {
     case .system:
@@ -95,6 +100,17 @@ struct AIChatModel: Sendable, Codable {
     case .tool:
       return nil
     }
+  }
+}
+
+extension AIChatModel {
+  var eventParameters: [String: Any] {
+    let dict: [String: Any?] = [
+      "aichat_\(CodingKeys.role.rawValue)": role.rawValue,
+      "aichat_\(CodingKeys.message.rawValue)": message
+    ]
+    
+    return dict.compactMapValues({ $0 })
   }
 }
 

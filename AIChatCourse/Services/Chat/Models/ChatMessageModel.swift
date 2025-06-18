@@ -75,6 +75,21 @@ struct ChatMessageModel: Identifiable, StringIdentifiable, Sendable, Codable {
 }
 
 extension ChatMessageModel {
+  var eventParameters: [String: Any] {
+    var dict: [String: Any?] = [
+      "message_\(CodingKeys.id.rawValue)": id,
+      "message_\(CodingKeys.chatID.rawValue)": chatID,
+      "message_\(CodingKeys.authorID.rawValue)": authorID,
+      "message_\(CodingKeys.seenByIds.rawValue)": seenByIds?.sorted().joined(separator: ", "),
+      "message_\(CodingKeys.dateCreated.rawValue)": dateCreated
+    ]
+    
+    dict.merge(content?.eventParameters)
+    return dict.compactMapValues({ $0 })
+  }
+}
+
+extension ChatMessageModel {
   static var mock: Self {
     mocks[0]
   }
