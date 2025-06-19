@@ -29,6 +29,7 @@ struct DevSettingsView: View {
           backButtonView
         }
       }
+      .screenAppearAnalytics(name: "DevSettingsView")
     }
   }
   

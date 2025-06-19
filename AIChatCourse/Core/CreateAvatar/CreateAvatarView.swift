@@ -12,6 +12,7 @@ struct CreateAvatarView: View {
   @Environment(AIManager.self) private var aiManager
   @Environment(AuthManager.self) private var authManager
   @Environment(AvatarManager.self) private var avatarManager
+  @Environment(LogManager.self) private var logManager
   
   @State private var avatarName: String = ""
   @State private var characterOption: CharacterOption = .default
@@ -42,6 +43,7 @@ struct CreateAvatarView: View {
         }
       }
       .showCustomAlert(alert: $showAlert)
+      .screenAppearAnalytics(name: "CreateAvatarView")
     }
   }
   
@@ -146,23 +148,27 @@ struct CreateAvatarView: View {
   }
   
   private func onBackButtonPressed() {
+    logManager.trackEvent(event: Event.backButtonPressed)
     dismiss()
   }
   
   private func onGenerateImagePressed() {
     isGenerating = true
+    logManager.trackEvent(event: Event.generateImageStart)
     
     Task {
       do {
-        let prompt = AvatarDescriptionBuilder(
+        let avatarDescriptionBuilder = AvatarDescriptionBuilder(
           characterOption: characterOption,
           characterAction: characterAction,
           characterLocation: characterLocation
-        ).characterDescription
+        )
+          let prompt = avatarDescriptionBuilder.characterDescription
         
         generatedImage = try await aiManager.generateImage(input: prompt)
+        logManager.trackEvent(event: Event.generateImageSuccess(prompt: avatarDescriptionBuilder))
       } catch {
-        print("Error generating image: \(error)")
+        logManager.trackEvent(event: Event.generateImageFail(error: error))
       }
       
       isGenerating = false
@@ -170,6 +176,7 @@ struct CreateAvatarView: View {
   }
   
   private func onSavePressed() {
+    logManager.trackEvent(event: Event.saveAvatarStart)
     guard let generatedImage else { return }
     isSaving = true
     
@@ -188,13 +195,67 @@ struct CreateAvatarView: View {
         
         // UPLOAD!
         try await avatarManager.createAvatar(avatar: avatar, image: generatedImage)
+        logManager.trackEvent(event: Event.saveAvatarSuccess(avatar: avatar))
         
         // Dismiss screen
         dismiss()
       } catch {
+        logManager.trackEvent(event: Event.saveAvatarFail(error: error))
         showAlert = AnyAppAlert(error: error)
       }
       isSaving = false
+    }
+  }
+}
+
+private extension CreateAvatarView {
+  private enum Event: LoggableEvent {
+    case backButtonPressed
+    
+    case generateImageStart
+    case generateImageSuccess(prompt: AvatarDescriptionBuilder)
+    case generateImageFail(error: Error)
+    
+    case saveAvatarStart
+    case saveAvatarSuccess(avatar: AvatarModel)
+    case saveAvatarFail(error:Error)
+    
+    var eventName: String {
+      switch self {
+      case .backButtonPressed:          return "CreateAvatarView_BackButton_Pressed"
+        
+      case .generateImageStart:         return "CreateAvatarView_GenerateImage_Start"
+      case .generateImageSuccess:       return "CreateAvatarView_GenerateImage_Success"
+      case .generateImageFail:          return "CreateAvatarView_GenerateImage_Fail"
+        
+      case .saveAvatarStart:         return "CreateAvatarView_SaveAvatar_Start"
+      case .saveAvatarSuccess:       return "CreateAvatarView_SaveAvatar_Success"
+      case .saveAvatarFail:          return "CreateAvatarView_SaveAvatar_Fail"
+      }
+    }
+    
+    var parameters: [String: Any]? {
+      switch self {
+      case .generateImageSuccess(prompt: let prompt):
+        return prompt.eventParameters
+      case .saveAvatarSuccess(avatar: let avatar):
+        return avatar.eventParameters
+      case .generateImageFail(error: let error), .saveAvatarFail(error: let error):
+        return error.eventParameters
+      default:
+        return nil
+      }
+    }
+    
+    var type: LogType {
+      switch self {
+      case .generateImageFail:
+        return .warning
+      case .saveAvatarFail:
+        return .severe
+      default:
+        return .analytic
+      }
     }
   }
 }
@@ -204,4 +265,5 @@ struct CreateAvatarView: View {
     .environment(AIManager(service: MockAIService()))
     .environment(AuthManager(service: MockAuthService(user: .mock())))
     .environment(AvatarManager(remote: MockAvatarService()))
+    .previewEnvironment()
 }

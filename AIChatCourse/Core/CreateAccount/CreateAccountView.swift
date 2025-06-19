@@ -10,6 +10,7 @@ import SwiftUI
 struct CreateAccountView: View {
   @Environment(AuthManager.self) private var authManager
   @Environment(UserManager.self) private var userhManager
+  @Environment(LogManager.self) private var logManager
   @Environment(\.dismiss) private var dismiss
   
   var title: String = "Create Account?"
@@ -42,24 +43,68 @@ struct CreateAccountView: View {
     }
     .padding(16)
     .padding(.top, 40)
+    .screenAppearAnalytics(name: "CreateAccountView")
   }
 }
 
 private extension CreateAccountView {
   /// Works with paid Apple Developer Account
   private func onSignInApplePressed() {
+    logManager.trackEvent(event: Event.appleAuthStart)
+    
     Task {
       do {
         let result = try await authManager.signInApple()
-        print("Did sign in with Apple! \(result.user.uid)")
+        logManager.trackEvent(event: Event.appleAuthSuccess(auth: result.user, isNewUser: result.isNewUser))
         
         try await userhManager.logIn(auth: result.user, isNewUser: result.isNewUser)
-        print("Did log in")
+        logManager.trackEvent(event: Event.appleAuthLoginSuccess(auth: result.user, isNewUser: result.isNewUser))
         
         onDidSignIn?(result.isNewUser)
         dismiss()
       } catch {
-        print("Error sign in with Apple")
+        logManager.trackEvent(event: Event.appleAuthFail(error: error))
+      }
+    }
+  }
+}
+
+private extension CreateAccountView {
+  private enum Event: LoggableEvent {
+    case appleAuthStart
+    case appleAuthSuccess(auth: UserAuthInfo, isNewUser: Bool)
+    case appleAuthLoginSuccess(auth: UserAuthInfo, isNewUser: Bool)
+    case appleAuthFail(error: Error)
+    
+    var eventName: String {
+      switch self {
+      case .appleAuthStart:       return "CreateAccountView_AppleAuth_Start"
+      case .appleAuthSuccess:     return "CreateAccountView_AppleAuth_Success"
+      case .appleAuthLoginSuccess:     return "CreateAccountView_AppleAuth_LoginSuccess"
+      case .appleAuthFail:        return "CreateAccountView_AppleAuth_Fail"
+      }
+    }
+    
+    var parameters: [String: Any]? {
+      switch self {
+      case .appleAuthSuccess(auth: let user, isNewUser: let isNewUser), .appleAuthLoginSuccess(auth: let user, isNewUser: let isNewUser):
+        var dict = user.eventParameters
+        dict["is_new_user"] = isNewUser
+        return dict
+        
+      case .appleAuthFail(error: let error):
+        return error.eventParameters
+      default:
+        return nil
+      }
+    }
+    
+    var type: LogType {
+      switch self {
+      case .appleAuthFail:
+        return .severe
+      default:
+        return .analytic
       }
     }
   }
@@ -67,4 +112,5 @@ private extension CreateAccountView {
 
 #Preview {
   CreateAccountView()
+    .previewEnvironment()
 }

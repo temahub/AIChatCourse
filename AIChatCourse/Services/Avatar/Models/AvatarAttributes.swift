@@ -53,7 +53,7 @@ enum CharacterLocation: String, CaseIterable, Hashable, Codable {
   }
 }
 
-struct AvatarDescriptionBuilder {
+struct AvatarDescriptionBuilder: Codable {
   let characterOption: CharacterOption
   let characterAction: CharacterAction
   let characterLocation: CharacterLocation
@@ -74,8 +74,27 @@ struct AvatarDescriptionBuilder {
     self.characterLocation = avatar.characterLocation ?? .default
   }
   
+  enum CodingKeys: String, CodingKey {
+    case characterOption = "character_option"
+    case characterAction = "character_action"
+    case characterLocation = "character_location"
+  }
+  
   var characterDescription: String {
     let prefix: String = characterOption.startsWithAVowel ? "An" : "A"
     return "\(prefix) \(characterOption.rawValue) that is \(characterAction.rawValue) in the \(characterLocation.rawValue)"
+  }
+}
+
+extension AvatarDescriptionBuilder {
+  var eventParameters: [String: Any] {
+    let dict: [String: Any?] = [
+      "avatarDescr_\(CodingKeys.characterOption.rawValue)": characterOption.rawValue,
+      "avatarDescr_\(CodingKeys.characterAction.rawValue)": characterAction.rawValue,
+      "avatarDescr_\(CodingKeys.characterLocation.rawValue)": characterLocation.rawValue,
+      "avatarDescr_character_description": characterDescription
+    ]
+    
+    return dict.compactMapValues({ $0 })
   }
 }
