@@ -14,6 +14,7 @@ struct SettingsView: View {
   @Environment(AvatarManager.self) private var avatarManager
   @Environment(UserManager.self) private var userManager
   @Environment(ChatManager.self) private var chatManager
+  @Environment(LogManager.self) private var logManager
   
   @State private var isPremium: Bool = false
   @State private var isAnonymousUser: Bool = true
@@ -40,6 +41,7 @@ struct SettingsView: View {
         setAnonymousAccountStatus()
       }
       .showCustomAlert(alert: $showAlert)
+      .screenAppearAnalytics(name: "SettingsView")
     }
   }
   
@@ -134,12 +136,16 @@ struct SettingsView: View {
   }
   
   private func onSignOutPressed() {
+    logManager.trackEvent(event: Event.signOutStart)
+    
     Task {
       do {
         try authManager.signOut()
         userManager.signOut()
+        logManager.trackEvent(event: Event.signOutSuccess)
         await dismissScreen()
       } catch {
+        logManager.trackEvent(event: Event.signOutFail(error: error))
         showAlert = AnyAppAlert(error: error)
       }
     }
@@ -152,6 +158,8 @@ struct SettingsView: View {
   }
   
   private func onDeleteAccountPressed() {
+    logManager.trackEvent(event: Event.deleteAccountStart)
+    
     showAlert = AnyAppAlert(
       title: "Delete Account?",
       subtitle: "This action is permanent and cannot be undone. Your data will be deleted from our server forever.",
@@ -166,6 +174,8 @@ struct SettingsView: View {
   }
   
   private func onDeleteAccountConfirmed() {
+    logManager.trackEvent(event: Event.deleteAccountStartConfirm)
+    
     Task {
       do {
         let uid = try authManager.getAuthId()
@@ -175,16 +185,20 @@ struct SettingsView: View {
         async let deleteChats: () = chatManager.deleteAllChatsForUser(userId: uid)
         
         let (_, _, _, _) = await (try deleteAuth, try deleteUser, try deleteAvatars, try deleteChats)
+        logManager.deleteUserProfile()
+        logManager.trackEvent(event: Event.deleteAccountSuccess)
         
         await dismissScreen()
       } catch {
         showAlert = AnyAppAlert(error: error)
+        logManager.trackEvent(event: Event.deleteAccountFail(error: error))
       }
     }
   }
   
   private func onCreateAccountPressed() {
     showCreateAccountView = true
+    logManager.trackEvent(event: Event.createAccountPressed)
   }
 }
 
@@ -198,6 +212,54 @@ fileprivate extension View {
   }
 }
 
+fileprivate extension SettingsView {
+  private enum Event: LoggableEvent {
+    case signOutStart
+    case signOutSuccess
+    case signOutFail(error: Error)
+    
+    case deleteAccountStart
+    case deleteAccountStartConfirm
+    case deleteAccountSuccess
+    case deleteAccountFail(error: Error)
+    
+    case createAccountPressed
+    
+    var eventName: String {
+      switch self {
+      case .signOutStart:                 return "SettingsView_SignOut_Start"
+      case .signOutSuccess:               return "SettingsView_SignOut_Success"
+      case .signOutFail:                  return "SettingsView_SignOut_Fail"
+      
+      case .deleteAccountStart:           return "SettingsView_DeleteAccount_Start"
+      case .deleteAccountStartConfirm:    return "SettingsView_DeleteAccount_StartConfirm"
+      case .deleteAccountSuccess:         return "SettingsView_DeleteAccount_Success"
+      case .deleteAccountFail:            return "SettingsView_DeleteAccount_Fail"
+      
+      case .createAccountPressed:         return "SettingsView_CreateAccount_Pressed"
+      }
+    }
+    
+    var parameters: [String: Any]? {
+      switch self {
+      case .signOutFail(error: let error), .deleteAccountFail(error: let error):
+        return error.eventParameters
+      default:
+        return nil
+      }
+    }
+    
+    var type: LogType {
+      switch self {
+      case .signOutFail, .deleteAccountFail:
+        return .severe
+      default:
+        return .analytic
+      }
+    }
+  }
+}
+
 #Preview("No auth") {
   SettingsView()
     .environment(UserManager(services: MockUserServices(user: nil)))
@@ -205,6 +267,7 @@ fileprivate extension View {
     .environment(AvatarManager(remote: MockAvatarService()))
     .environment(ChatManager(service: MockChatService()))
     .environment(AppState())
+    .previewEnvironment()
 }
 
 #Preview("Anonymous") {
@@ -214,6 +277,7 @@ fileprivate extension View {
     .environment(AvatarManager(remote: MockAvatarService()))
     .environment(ChatManager(service: MockChatService()))
     .environment(AppState())
+    .previewEnvironment()
 }
 
 #Preview("Loged in") {
@@ -223,4 +287,5 @@ fileprivate extension View {
     .environment(AvatarManager(remote: MockAvatarService()))
     .environment(ChatManager(service: MockChatService()))
     .environment(AppState())
+    .previewEnvironment()
 }
