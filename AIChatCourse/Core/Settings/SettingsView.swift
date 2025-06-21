@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import SwiftfulUtilities
 
 struct SettingsView: View {
   @Environment(\.dismiss) private var dismiss
@@ -20,6 +21,7 @@ struct SettingsView: View {
   @State private var isAnonymousUser: Bool = true
   @State private var showCreateAccountView: Bool = false
   @State private var showAlert: AnyAppAlert?
+  @State private var showRatingsModal: Bool = false
   
   var body: some View {
     NavigationStack {
@@ -42,6 +44,9 @@ struct SettingsView: View {
       }
       .showCustomAlert(alert: $showAlert)
       .screenAppearAnalytics(name: "SettingsView")
+      .showModal(showModal: $showRatingsModal) {
+        ratingsModal
+      }
     }
   }
   
@@ -98,6 +103,14 @@ struct SettingsView: View {
   
   private var applicationSection: some View {
     Section {
+      Text("Rate us on the App Store!")
+        .foregroundStyle(.blue)
+        .rowFormatting()
+        .anyButton(.highlight, action: {
+          onRatingsButtonPressed()
+        })
+        .removeListRowFormatting()
+      
       HStack(spacing: 8) {
         Text("Version")
         Spacer(minLength: 0)
@@ -120,7 +133,7 @@ struct SettingsView: View {
         .foregroundStyle(.blue)
         .rowFormatting()
         .anyButton(.highlight, action: {
-          
+          onContactUsPressed()
         })
         .removeListRowFormatting()
     } header: {
@@ -129,6 +142,21 @@ struct SettingsView: View {
       Text("Created by Swiftful Thinking.\nLearn more at www.swiftful-thinking.com")
         .baselineOffset(6)
     }
+  }
+  
+  private var ratingsModal: some View {
+    CustomModalView(
+      title: "Are you enjoing AIChat?",
+      subtitle: "We'd love to hear your feedback.",
+      primaryButtonTitle: "Yes",
+      primaryButtonAction: {
+        onEnjoingAppYesPressed()
+      },
+      secondaryButtonTitle: "No",
+      secondaryButtonAction: {
+        onEnjoingAppNoPressed()
+      }
+    )
   }
   
   private func setAnonymousAccountStatus() {
@@ -200,6 +228,34 @@ struct SettingsView: View {
     showCreateAccountView = true
     logManager.trackEvent(event: Event.createAccountPressed)
   }
+  
+  private func onRatingsButtonPressed() {
+    logManager.trackEvent(event: Event.ratingsPressed)
+    showRatingsModal = true
+  }
+  
+  private func onEnjoingAppYesPressed() {
+    logManager.trackEvent(event: Event.ratingsYesPressed)
+    showRatingsModal = false
+    AppStoreRatingsHelper.requestRatingsReview()
+  }
+  
+  private func onEnjoingAppNoPressed() {
+    logManager.trackEvent(event: Event.ratingsNoPressed)
+    showRatingsModal = false
+  }
+  
+  private func onContactUsPressed() {
+    logManager.trackEvent(event: Event.contactUsPressed)
+    
+    let email = "hello@swiftful-thinking.com"
+    let emailString = "mailto:\(email)"
+    
+    guard let url = URL(string: emailString), UIApplication.shared.canOpenURL(url)
+    else { return }
+    
+    UIApplication.shared.open(url)
+  }
 }
 
 fileprivate extension View {
@@ -224,6 +280,10 @@ fileprivate extension SettingsView {
     case deleteAccountFail(error: Error)
     
     case createAccountPressed
+    case contactUsPressed
+    case ratingsPressed
+    case ratingsYesPressed
+    case ratingsNoPressed
     
     var eventName: String {
       switch self {
@@ -237,6 +297,10 @@ fileprivate extension SettingsView {
       case .deleteAccountFail:            return "SettingsView_DeleteAccount_Fail"
       
       case .createAccountPressed:         return "SettingsView_CreateAccount_Pressed"
+      case .contactUsPressed:             return "SettingsView_ContactUs_Pressed"
+      case .ratingsPressed:               return "SettingsView_Ratings_Pressed"
+      case .ratingsYesPressed:            return "SettingsView_RatingsYes_Pressed"
+      case .ratingsNoPressed:             return "SettingsView_RatingsNo_Pressed"
       }
     }
     

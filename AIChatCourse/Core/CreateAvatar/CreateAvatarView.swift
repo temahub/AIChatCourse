@@ -218,7 +218,7 @@ private extension CreateAvatarView {
     
     case saveAvatarStart
     case saveAvatarSuccess(avatar: AvatarModel)
-    case saveAvatarFail(error:Error)
+    case saveAvatarFail(error: Error)
     
     var eventName: String {
       switch self {
