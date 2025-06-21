@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import SwiftfulUtilities
 
 // Tab bar    --> signed in
 // Onboarding --> signed out
@@ -30,6 +31,10 @@ struct AppView: View {
     .screenAppearAnalytics(name: "AppView")
     .task {
       await checkUserStatus()
+    }
+    .task {
+      try? await Task.sleep(for: .seconds(2))
+      await showATTPromptIfNeeded()
     }
     .onChange(of: appState.showTabBar) { _, newValue in
       if !newValue {
@@ -71,7 +76,16 @@ struct AppView: View {
   }
 }
 
-extension AppView {
+private extension AppView {
+  private func showATTPromptIfNeeded() async {
+    #if !DEBUG
+    let status = await AppTrackingTransparencyHelper.requestTrackingAuthorization()
+    logManager.trackEvent(event: Event.attStatus(dict: status.eventParameters))
+    #endif
+  }
+}
+
+private extension AppView {
   private enum Event: LoggableEvent {
     case existingAuthStart
     case existingAuthFail(error: Error)
@@ -80,18 +94,16 @@ extension AppView {
     case anonAuthSuccess
     case anonAuthFail(error: Error)
     
+    case attStatus(dict: [String: Any])
+    
     var eventName: String {
       switch self {
-      case .existingAuthStart:
-        return "AppView_ExisitngAuthStart"
-      case .existingAuthFail:
-        return "AppView_ExistingAuthFail"
-      case .anonAuthStart:
-        return "AppView_AnonAuthStart"
-      case .anonAuthSuccess:
-        return "AppView_AnonAuthSuccess"
-      case .anonAuthFail:
-        return "AppView_AnonAuthFail"
+      case .existingAuthStart:    return "AppView_ExisitngAuthStart"
+      case .existingAuthFail:     return "AppView_ExistingAuthFail"
+      case .anonAuthStart:        return "AppView_AnonAuthStart"
+      case .anonAuthSuccess:      return "AppView_AnonAuthSuccess"
+      case .anonAuthFail:         return "AppView_AnonAuthFail"
+      case .attStatus:            return "AppView_ATTStatus"
       }
     }
     
@@ -99,6 +111,8 @@ extension AppView {
       switch self {
       case .existingAuthFail(error: let error), .anonAuthFail(error: let error):
         return error.eventParameters
+      case .attStatus(dict: let dict):
+        return dict
       default:
         return nil
       }
