@@ -22,6 +22,7 @@ struct AIChatCourseApp: App {
         .environment(delegate.dependencies.avatarManager)
         .environment(delegate.dependencies.chatManager)
         .environment(delegate.dependencies.logManager)
+        .environment(delegate.dependencies.pushManager)
     }
   }
 }
@@ -78,6 +79,7 @@ struct Dependencies {
   let avatarManager: AvatarManager
   let chatManager: ChatManager
   let logManager: LogManager
+  let pushManager: PushManager
   
   init(config: BuildConfiguration) {
     
@@ -114,6 +116,8 @@ struct Dependencies {
       avatarManager = AvatarManager(remote: FirebaseAvatarService(), local: SwiftDataLocalAvatarPersistence())
       chatManager = ChatManager(service: FirebaseChatService())
     }
+    
+    pushManager = PushManager(logManager: logManager)
   }
 }
 
@@ -127,5 +131,6 @@ extension View {
       .environment(AppState())
       .environment(ChatManager(service: MockChatService()))
       .environment(LogManager(services: []))
+      .environment(PushManager())
   }
 }

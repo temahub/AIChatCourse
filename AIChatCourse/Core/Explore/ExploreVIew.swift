@@ -10,6 +10,7 @@ import SwiftUI
 struct ExploreVIew: View {
   @Environment(AvatarManager.self) private var avatarManager
   @Environment(LogManager.self) private var logManager
+  @Environment(PushManager.self) private var pushManager
   
   @State private var categories: [CharacterOption] = CharacterOption.allCases
   
@@ -20,6 +21,8 @@ struct ExploreVIew: View {
   
   @State private var path: [NavigationPathOption] = []
   @State private var showDevSettings: Bool = false
+  @State private var showNotificationButton: Bool = false
+  @State private var showPushNotificationModal: Bool = false
   
   private var showDevSettingsButton: Bool {
     #if DEV || MOCK
@@ -61,19 +64,41 @@ struct ExploreVIew: View {
             devSettingsButton
           }
         }
+        ToolbarItem(placement: .topBarTrailing) {
+          if showNotificationButton {
+            pushNotificationButton
+          }
+        }
       })
       .sheet(isPresented: $showDevSettings, content: {
         DevSettingsView()
       })
       .listStyle(.plain)
       .navigationDestinationForCoreModul(path: $path)
+      .showModal(showModal: $showPushNotificationModal, content: {
+        pushNotificationModal
+      })
       .task {
         await loadFeaturedAvatars()
       }
       .task {
         await loadPopularAvatars()
       }
+      .task {
+        await handleShowPushNotificationButton()
+      }
+      .onFirstAppear {
+        schedulePushNotifications()
+      }
     }
+  }
+  
+  private func schedulePushNotifications() {
+    pushManager.schedulePushNotificationsForTheNextWeek()
+  }
+  
+  private func handleShowPushNotificationButton() async {
+    showNotificationButton = await pushManager.canRequestAuthorization()
   }
   
   private var devSettingsButton: some View {
@@ -84,9 +109,55 @@ struct ExploreVIew: View {
       }
   }
   
+  private var pushNotificationButton: some View {
+    Image(systemName: "bell.fill")
+      .font(.headline)
+      .padding(4)
+      .foregroundStyle(.accent)
+      .tappableBackground()
+      .anyButton {
+        pushNotificationButtonPressed()
+      }
+  }
+  
   private func onDevSettingsPressed() {
     showDevSettings = true
     logManager.trackEvent(event: Event.devSettingsPressed)
+  }
+  
+  private var pushNotificationModal: some View {
+    CustomModalView(
+      title: "Enable push notifications?",
+      subtitle: "We'll send you reminders and updates!",
+      primaryButtonTitle: "Enable",
+      primaryButtonAction: {
+        onEnablePushNotificationsPressed()
+      },
+      secondaryButtonTitle: "Cancel",
+      secondaryButtonAction: {
+        onCancelPushNotificationsPressed()
+      })
+  }
+  
+  private func pushNotificationButtonPressed() {
+    showPushNotificationModal = true
+    logManager.trackEvent(event: Event.pushNotifsStart)
+  }
+  
+  private func onEnablePushNotificationsPressed() {
+    showPushNotificationModal = false
+    
+    Task {
+      let isAuthorized = try await pushManager.requestAuthorization()
+      logManager.trackEvent(event: Event.pushNotifsEnable(isAuthorized: isAuthorized))
+      
+      await handleShowPushNotificationButton()
+    }
+  }
+  
+  private func onCancelPushNotificationsPressed() {
+    showPushNotificationModal = false
+    logManager.trackEvent(event: Event.pushNotifsCancel)
   }
   
   private var loadingIndicator: some View {
@@ -255,6 +326,9 @@ private extension ExploreVIew {
     case tryAgainPressed
     case avatarPressed(avatar: AvatarModel)
     case categoryPressed(category: CharacterOption)
+    case pushNotifsStart
+    case pushNotifsEnable(isAuthorized: Bool)
+    case pushNotifsCancel
     
     case loadFeaturedAvatarsStart
     case loadFeaturedAvatarsSuccess(count: Int)
@@ -270,6 +344,9 @@ private extension ExploreVIew {
       case .tryAgainPressed:              return "ExploreView_TryAgain_Pressed"
       case .avatarPressed:                return "ExploreView_Avatar_Pressed"
       case .categoryPressed:              return "ExploreView_Category_Pressed"
+      case .pushNotifsStart:              return "ExploreView_PushNotifs_Start"
+      case .pushNotifsEnable:             return "ExploreView_PushNotifs_Enable"
+      case .pushNotifsCancel:             return "ExploreView_PushNotifs_Cancel"
       
       case .loadFeaturedAvatarsStart:     return "ExploreView_FeaturedAvatars_Start"
       case .loadFeaturedAvatarsSuccess:   return "ExploreView_FeaturedAvatars_Success"
@@ -289,6 +366,8 @@ private extension ExploreVIew {
         return ["category": category.rawValue]
       case .loadFeaturedAvatarsSuccess(count: let count), .loadPopularAvatarsSuccess(count: let count):
         return ["avatars_count": count]
+      case .pushNotifsEnable(isAuthorized: let isAuthorized):
+        return ["is_authorized": isAuthorized]
       case .loadFeaturedAvatarsFail(error: let error), .loadPopularAvatarsFail(error: let error):
         return error.eventParameters
       default:
