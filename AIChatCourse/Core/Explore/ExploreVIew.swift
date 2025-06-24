@@ -90,7 +90,34 @@ struct ExploreVIew: View {
       .onFirstAppear {
         schedulePushNotifications()
       }
+      .onOpenURL { url in
+        handleDeepLink(url: url)
+      }
     }
+  }
+  
+  private func handleDeepLink(url: URL) {
+    logManager.trackEvent(event: Event.deepLinkStart)
+    
+    guard let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
+          let queryItems = components.queryItems else {
+      // no query items
+      logManager.trackEvent(event: Event.deepLinkNoQueryItems)
+      return
+    }
+    
+    for queryItem in queryItems {
+      if queryItem.name == "category", let value = queryItem.value,
+      let category = CharacterOption(rawValue: value) {
+        let imageName = popularAvatars.first(where: { $0.characterOption == category })?.profileImageName ?? Constants.randomImage
+        onCategoryPressed(category: category, imageName: imageName)
+        logManager.trackEvent(event: Event.deepLinkCategory(category: category))
+        return
+      }
+      print(queryItem.name)
+    }
+    
+    logManager.trackEvent(event: Event.deepLinkUnknown)
   }
   
   private func schedulePushNotifications() {
@@ -338,6 +365,11 @@ private extension ExploreVIew {
     case loadPopularAvatarsSuccess(count: Int)
     case loadPopularAvatarsFail(error: Error)
     
+    case deepLinkStart
+    case deepLinkNoQueryItems
+    case deepLinkCategory(category: CharacterOption)
+    case deepLinkUnknown
+    
     var eventName: String {
       switch self {
       case .devSettingsPressed:           return "ExploreView_DevSettings_Pressed"
@@ -355,6 +387,11 @@ private extension ExploreVIew {
       case .loadPopularAvatarsStart:      return "ExploreView_PopularAvatars_Start"
       case .loadPopularAvatarsSuccess:    return "ExploreView_PopularAvatars_Success"
       case .loadPopularAvatarsFail:       return "ExploreView_PopularAvatars_Fail"
+        
+      case .deepLinkStart:                return "ExploreView_DeepLink_Start"
+      case .deepLinkNoQueryItems:         return "ExploreView_DeepLink_NoQueryItems"
+      case .deepLinkCategory:             return "ExploreView_DeepLink_Category"
+      case .deepLinkUnknown:              return "ExploreView_DeepLink_Unknown"
       }
     }
     
@@ -362,7 +399,7 @@ private extension ExploreVIew {
       switch self {
       case .avatarPressed(avatar: let avatar):
         return avatar.eventParameters
-      case .categoryPressed(category: let category):
+      case .categoryPressed(category: let category), .deepLinkCategory(category: let category):
         return ["category": category.rawValue]
       case .loadFeaturedAvatarsSuccess(count: let count), .loadPopularAvatarsSuccess(count: let count):
         return ["avatars_count": count]
@@ -377,7 +414,7 @@ private extension ExploreVIew {
     
     var type: LogType {
       switch self {
-      case .loadFeaturedAvatarsFail, .loadPopularAvatarsFail:
+      case .loadFeaturedAvatarsFail, .loadPopularAvatarsFail, .deepLinkUnknown:
         return .severe
       default:
         return .analytic
