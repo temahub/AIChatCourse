@@ -48,10 +48,14 @@ struct WelcomeView: View {
       Text("AI Chat 🤙")
         .font(.largeTitle)
         .fontWeight(.semibold)
+        .lineLimit(1)
+        .minimumScaleFactor(0.5)
       
       Text("YouTube @SwiftfulThinking")
         .font(.caption)
         .foregroundStyle(.secondary)
+        .lineLimit(1)
+        .minimumScaleFactor(0.5)
       
     }
   }
@@ -73,6 +77,8 @@ struct WelcomeView: View {
         .onTapGesture {
           onSignInPressed()
         }
+        .lineLimit(1)
+        .minimumScaleFactor(0.3)
     }
   }
   
@@ -80,6 +86,8 @@ struct WelcomeView: View {
     HStack(spacing: 8) {
       Link(destination: URL(string: Constants.termsOfSerficeURL)!) {
         Text("Terms of Service")
+          .lineLimit(1)
+          .minimumScaleFactor(0.5)
       }
       
       Circle()
@@ -88,6 +96,8 @@ struct WelcomeView: View {
       
       Link(destination: URL(string: Constants.privacyPolicyURL)!) {
         Text("Privacy Policy")
+          .lineLimit(1)
+          .minimumScaleFactor(0.5)
       }
     }
   }

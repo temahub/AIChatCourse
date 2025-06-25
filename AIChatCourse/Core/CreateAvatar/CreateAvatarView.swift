@@ -61,6 +61,8 @@ struct CreateAvatarView: View {
       TextField("Player 1", text: $avatarName)
     } header: {
       Text("Name your avatar*")
+        .lineLimit(1)
+        .minimumScaleFactor(0.3)
     }
   }
   
@@ -95,6 +97,8 @@ struct CreateAvatarView: View {
 
     } header: {
       Text("Attributes")
+        .lineLimit(1)
+        .minimumScaleFactor(0.3)
     }
   }
   
@@ -128,6 +132,7 @@ struct CreateAvatarView: View {
             }
           }
           .clipShape(Circle())
+          .frame(maxWidth: .infinity, maxHeight: 400)
       }
       .removeListRowFormatting()
     }

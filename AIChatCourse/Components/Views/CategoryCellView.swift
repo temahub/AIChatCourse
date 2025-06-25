@@ -24,6 +24,8 @@ struct CategoryCellView: View {
           .padding()
           .foregroundStyle(.white)
           .addingGradientBackgroundForText()
+          .lineLimit(1)
+          .minimumScaleFactor(0.3)
       })
       .cornerRadius(cornerRadius)
   }

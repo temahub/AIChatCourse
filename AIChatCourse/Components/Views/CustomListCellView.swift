@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct CustomListCellView: View {
+  @Environment(\.colorScheme) private var colorScheme
+  
   var imageName: String? = Constants.randomImage
   var title: String? = "Alpha"
   var subtitle: String? = "An alien that is smiling in the park."
@@ -42,6 +44,7 @@ struct CustomListCellView: View {
     .padding(.horizontal, 20)
     .padding(.vertical, 16)
     .background(.background)
+//    .background(colorScheme.backgroundPrimary)
   }
 }
 

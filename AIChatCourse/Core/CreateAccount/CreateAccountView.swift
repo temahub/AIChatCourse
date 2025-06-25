@@ -24,8 +24,12 @@ struct CreateAccountView: View {
         Text(title)
           .font(.largeTitle)
           .fontWeight(.semibold)
+          .lineLimit(1)
+          .minimumScaleFactor(0.5)
         Text(subtitile)
           .font(.body)
+          .lineLimit(4)
+          .minimumScaleFactor(0.5)
       }
       .frame(maxWidth: .infinity, alignment: .leading)
       

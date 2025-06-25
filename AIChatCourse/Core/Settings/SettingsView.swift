@@ -32,6 +32,8 @@ struct SettingsView: View {
         
         applicationSection
       }
+      .lineLimit(1)
+      .minimumScaleFactor(0.4)
       .navigationTitle("Settings")
       .sheet(isPresented: $showCreateAccountView, onDismiss: {
         setAnonymousAccountStatus()

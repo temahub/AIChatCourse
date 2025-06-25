@@ -30,13 +30,15 @@ struct ChatRowCellView: View {
         if let headline {
           Text(headline)
             .font(.headline)
-            .lineLimit(1)
+            .lineLimit(2)
+            .minimumScaleFactor(0.5)
         }
         if let subHeadline {
           Text(subHeadline)
             .font(.subheadline)
             .foregroundStyle(.secondary)
-            .lineLimit(2)
+            .lineLimit(1)
+            .minimumScaleFactor(0.3)
         }
       }
       .frame(maxWidth: .infinity, alignment: .leading)
@@ -44,6 +46,9 @@ struct ChatRowCellView: View {
       if hasNewChat {
         Text("NEW")
           .badgeButton()
+          .lineLimit(1)
+          .minimumScaleFactor(0.1)
+          .frame(maxWidth: 50)
       }
     }
     .padding(.horizontal, 20)
