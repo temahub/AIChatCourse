@@ -38,7 +38,7 @@ struct ChatRowCellView: View {
             .font(.subheadline)
             .foregroundStyle(.secondary)
             .lineLimit(1)
-            .minimumScaleFactor(0.3)
+            .minimumScaleFactor(1)
         }
       }
       .frame(maxWidth: .infinity, alignment: .leading)
