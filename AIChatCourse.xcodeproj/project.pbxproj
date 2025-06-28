@@ -11,6 +11,7 @@
 		A8031BB32DDBDAE2005BAFF0 /* FirebaseStorage in Frameworks */ = {isa = PBXBuildFile; productRef = A8031BB22DDBDAE2005BAFF0 /* FirebaseStorage */; };
 		A80D40C12DBECCE400E2DCCE /* SDWebImageSwiftUI in Frameworks */ = {isa = PBXBuildFile; productRef = A80D40C02DBECCE400E2DCCE /* SDWebImageSwiftUI */; };
 		A816E0362DFF169E00457743 /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = A816E0352DFF169E00457743 /* FirebaseAnalytics */; };
+		A83233612E1099BA00F4122D /* FirebaseFunctions in Frameworks */ = {isa = PBXBuildFile; productRef = A83233602E1099BA00F4122D /* FirebaseFunctions */; };
 		A8325B652E00D5CE00D6C9AF /* Mixpanel in Frameworks */ = {isa = PBXBuildFile; productRef = A8325B642E00D5CE00D6C9AF /* Mixpanel */; };
 		A838AF5F2DD65107006015F5 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = A838AF5E2DD65107006015F5 /* FirebaseFirestore */; };
 		A848612D2DDB71A6008D6916 /* OpenAI in Frameworks */ = {isa = PBXBuildFile; productRef = A848612C2DDB71A6008D6916 /* OpenAI */; };
@@ -87,6 +88,7 @@
 				A8325B652E00D5CE00D6C9AF /* Mixpanel in Frameworks */,
 				A838AF5F2DD65107006015F5 /* FirebaseFirestore in Frameworks */,
 				A802FB3E2DCAC060002D68D9 /* SwiftfulUtilities in Frameworks */,
+				A83233612E1099BA00F4122D /* FirebaseFunctions in Frameworks */,
 				A816E0362DFF169E00457743 /* FirebaseAnalytics in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -167,6 +169,7 @@
 				A8031BB22DDBDAE2005BAFF0 /* FirebaseStorage */,
 				A816E0352DFF169E00457743 /* FirebaseAnalytics */,
 				A8325B642E00D5CE00D6C9AF /* Mixpanel */,
+				A83233602E1099BA00F4122D /* FirebaseFunctions */,
 			);
 			productName = AIChatCourse;
 			productReference = A8A1ADC02DB93B6900C031AC /* AIChatCourse.app */;
@@ -941,6 +944,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = A8F8AD482DD28A9C00055BB4 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseAnalytics;
+		};
+		A83233602E1099BA00F4122D /* FirebaseFunctions */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A8F8AD482DD28A9C00055BB4 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseFunctions;
 		};
 		A8325B642E00D5CE00D6C9AF /* Mixpanel */ = {
 			isa = XCSwiftPackageProductDependency;
