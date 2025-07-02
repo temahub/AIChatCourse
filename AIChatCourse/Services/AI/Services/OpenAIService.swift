@@ -7,6 +7,7 @@
 
 import SwiftUI
 import OpenAI // Paid option
+import FirebaseFunctions
 
 private typealias ChatCompletion = ChatQuery.ChatCompletionMessageParam
 private typealias SystemMessage = ChatQuery.ChatCompletionMessageParam.SystemMessageParam
@@ -16,8 +17,14 @@ private typealias AssistantMessage = ChatQuery.ChatCompletionMessageParam.Assist
 
 // Paid option
 struct OpenAIService: AIService {
+//  var openAI: OpenAI {
+//    OpenAI(apiToken: Keys.openAI)
+//  }
   var openAI: OpenAI {
-    OpenAI(apiToken: Keys.openAI)
+    OpenAI(configuration: OpenAI.Configuration(
+      token: Keys.openAI,
+      host: "models.inference.ai.azure.com"
+    ))
   }
   
   func generateImage(input: String) async throws -> UIImage {
@@ -44,20 +51,28 @@ struct OpenAIService: AIService {
   }
   
   func generateText(chats: [AIChatModel]) async throws -> AIChatModel {
-    let messages = chats.compactMap({ $0.toOpenAIModel() })
+//    let messages = chats.compactMap({ $0.toOpenAIModel() })
+    let messages = chats.compactMap { chat in
+      let role = chat.role.rawValue
+      let content = chat.message
+      return [
+        "role": role,
+        "content": content
+      ]
+    }
     
-    let query = ChatQuery(messages: messages, model: .gpt4)
+    let response = try await Functions.functions().httpsCallable("generateOpenAIText").call([
+      "messages": messages
+    ])
     
-    let result = try await openAI.chats(query: query)
-    
-    guard
-      let chat = result.choices.first?.message,
-      let model = AIChatModel(chat: chat)
-    else {
+    guard let dict = response.data as? [String:Any],
+          let roleString = dict["role"] as? String,
+          let role = AIChatRole(rawValue: roleString),
+          let content = dict["content"] as? String else {
       throw OpenAIError.invalidResponse
     }
     
-    return model
+    return AIChatModel(role: role, message: content)
   }
   
   enum OpenAIError: LocalizedError {

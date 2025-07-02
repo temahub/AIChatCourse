@@ -199,7 +199,7 @@ struct ExploreVIew: View {
     VStack(alignment: .center, spacing: 8) {
       Text("Error")
         .font(.headline)
-      Text("Please check your internet connection and try again.")
+      Text("Please check your Internet connection and try again.")
         .font(.subheadline)
         .foregroundStyle(.secondary)
       Button("Try again") {

@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import SDWebImage
 
 struct CreateAvatarView: View {
   @Environment(\.dismiss) private var dismiss
@@ -170,13 +171,28 @@ struct CreateAvatarView: View {
         )
           let prompt = avatarDescriptionBuilder.characterDescription
         
-        generatedImage = try await aiManager.generateImage(input: prompt)
+        // TODO: Uncomment when could use openAI Image Generation
+//        generatedImage = try await aiManager.generateImage(input: prompt)
+        // TODO: Comment or delete after using openAI Image Generation
+        if let imageUrl = URL(string: Constants.randomImage) {
+          await sdwWebImageDownload(url: imageUrl)
+        }
+        
         logManager.trackEvent(event: Event.generateImageSuccess(prompt: avatarDescriptionBuilder))
       } catch {
         logManager.trackEvent(event: Event.generateImageFail(error: error))
       }
       
       isGenerating = false
+    }
+  }
+  
+  private func sdwWebImageDownload(url: URL) async {
+    SDWebImageDownloader.shared.downloadImage(with: url) { image, data, error, finished in
+        if let image = image, finished {
+            // You now have your UIImage
+          self.generatedImage = image
+        }
     }
   }
   
