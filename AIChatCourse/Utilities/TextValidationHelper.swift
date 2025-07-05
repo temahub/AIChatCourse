@@ -8,8 +8,8 @@
 import Foundation
 
 struct TextValidationHelper {
-  static func checkIfTextIsValid(text: String, minimumCharacterCount: Int = 3) throws {
-    guard text.count > minimumCharacterCount else {
+  static func checkIfTextIsValid(text: String, minimumCharacterCount: Int = 2) throws {
+    guard text.count >= minimumCharacterCount else {
       throw TextValidationError.notEnoughCharacters(min: minimumCharacterCount)
     }
     

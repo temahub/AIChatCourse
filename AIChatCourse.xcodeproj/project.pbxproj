@@ -14,7 +14,6 @@
 		A83233612E1099BA00F4122D /* FirebaseFunctions in Frameworks */ = {isa = PBXBuildFile; productRef = A83233602E1099BA00F4122D /* FirebaseFunctions */; };
 		A8325B652E00D5CE00D6C9AF /* Mixpanel in Frameworks */ = {isa = PBXBuildFile; productRef = A8325B642E00D5CE00D6C9AF /* Mixpanel */; };
 		A838AF5F2DD65107006015F5 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = A838AF5E2DD65107006015F5 /* FirebaseFirestore */; };
-		A848612D2DDB71A6008D6916 /* OpenAI in Frameworks */ = {isa = PBXBuildFile; productRef = A848612C2DDB71A6008D6916 /* OpenAI */; };
 		A853A59F2DD68446004095F9 /* SwiftfulFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = A853A59E2DD68446004095F9 /* SwiftfulFirestore */; };
 		A8E246662DD3E9CE001BD1C3 /* SignInAppleAsync in Frameworks */ = {isa = PBXBuildFile; productRef = A8E246652DD3E9CE001BD1C3 /* SignInAppleAsync */; };
 		A8F8AD4A2DD28A9C00055BB4 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = A8F8AD492DD28A9C00055BB4 /* FirebaseAuth */; };
@@ -83,7 +82,6 @@
 				A80D40C12DBECCE400E2DCCE /* SDWebImageSwiftUI in Frameworks */,
 				A853A59F2DD68446004095F9 /* SwiftfulFirestore in Frameworks */,
 				A8F8AD4A2DD28A9C00055BB4 /* FirebaseAuth in Frameworks */,
-				A848612D2DDB71A6008D6916 /* OpenAI in Frameworks */,
 				A8031BB32DDBDAE2005BAFF0 /* FirebaseStorage in Frameworks */,
 				A8325B652E00D5CE00D6C9AF /* Mixpanel in Frameworks */,
 				A838AF5F2DD65107006015F5 /* FirebaseFirestore in Frameworks */,
@@ -165,7 +163,6 @@
 				A8E246652DD3E9CE001BD1C3 /* SignInAppleAsync */,
 				A838AF5E2DD65107006015F5 /* FirebaseFirestore */,
 				A853A59E2DD68446004095F9 /* SwiftfulFirestore */,
-				A848612C2DDB71A6008D6916 /* OpenAI */,
 				A8031BB22DDBDAE2005BAFF0 /* FirebaseStorage */,
 				A816E0352DFF169E00457743 /* FirebaseAnalytics */,
 				A8325B642E00D5CE00D6C9AF /* Mixpanel */,
@@ -259,7 +256,6 @@
 				A8F8AD482DD28A9C00055BB4 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 				A8E246642DD3E9CE001BD1C3 /* XCRemoteSwiftPackageReference "SignInAppleAsync" */,
 				A853A59D2DD68446004095F9 /* XCRemoteSwiftPackageReference "SwiftfulFirestore" */,
-				A848612B2DDB71A6008D6916 /* XCRemoteSwiftPackageReference "OpenAI" */,
 				A8325B632E00D5CE00D6C9AF /* XCRemoteSwiftPackageReference "mixpanel-swift" */,
 			);
 			preferredProjectObjectVersion = 77;
@@ -890,14 +886,6 @@
 				minimumVersion = 5.1.0;
 			};
 		};
-		A848612B2DDB71A6008D6916 /* XCRemoteSwiftPackageReference "OpenAI" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/MacPaw/OpenAI.git";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 0.4.3;
-			};
-		};
 		A853A59D2DD68446004095F9 /* XCRemoteSwiftPackageReference "SwiftfulFirestore" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/SwiftfulThinking/SwiftfulFirestore.git";
@@ -959,11 +947,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = A8F8AD482DD28A9C00055BB4 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseFirestore;
-		};
-		A848612C2DDB71A6008D6916 /* OpenAI */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = A848612B2DDB71A6008D6916 /* XCRemoteSwiftPackageReference "OpenAI" */;
-			productName = OpenAI;
 		};
 		A853A59E2DD68446004095F9 /* SwiftfulFirestore */ = {
 			isa = XCSwiftPackageProductDependency;

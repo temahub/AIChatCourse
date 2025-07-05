@@ -6,44 +6,34 @@
 //
 
 import SwiftUI
-import OpenAI // Paid option
 import FirebaseFunctions
-
-private typealias ChatCompletion = ChatQuery.ChatCompletionMessageParam
-private typealias SystemMessage = ChatQuery.ChatCompletionMessageParam.SystemMessageParam
-private typealias UserMessage = ChatQuery.ChatCompletionMessageParam.UserMessageParam
-private typealias UserTextContent = ChatQuery.ChatCompletionMessageParam.UserMessageParam.Content
-private typealias AssistantMessage = ChatQuery.ChatCompletionMessageParam.AssistantMessageParam
 
 // Paid option
 struct OpenAIService: AIService {
-//  var openAI: OpenAI {
-//    OpenAI(apiToken: Keys.openAI)
-//  }
-  var openAI: OpenAI {
-    OpenAI(configuration: OpenAI.Configuration(
-      token: Keys.openAI,
-      host: "models.inference.ai.azure.com"
-    ))
-  }
-  
   func generateImage(input: String) async throws -> UIImage {
-    let query = ImagesQuery(
-      prompt: input,
-      model: .dall_e_2,
-      n: 1,
-//      quality: .hd,
-      responseFormat: .b64_json,
-      size: ._512,
-//      style: .natural,
-      user: nil
-    )
+    let response = try await Functions.functions().httpsCallable("generateGeminiImage").call([
+      "input": input
+    ])
     
-    let result = try await openAI.images(query: query)
+    print("response is here!")
     
-    guard let b64Json = result.data.first?.b64Json,
-          let data = Data(base64Encoded: b64Json),
-          let image = UIImage(data: data) else {
+    // Extract the base64 string from the response dictionary
+    guard let dict = response.data as? [String: Any],
+          let base64String = dict["data"] as? String else {
+      throw OpenAIError.invalidResponse
+    }
+    
+    // If your base64 string has a prefix like "data:image/png;base64,", remove it
+    let cleanedBase64String: String
+    if let commaIndex = base64String.firstIndex(of: ",") {
+      cleanedBase64String = String(base64String[base64String.index(after: commaIndex)...])
+    } else {
+      cleanedBase64String = base64String
+    }
+    
+    // Convert base64 string to Data
+    guard let imageData = Data(base64Encoded: cleanedBase64String, options: .ignoreUnknownCharacters),
+          let image = UIImage(data: imageData) else {
       throw OpenAIError.invalidResponse
     }
     
@@ -65,7 +55,7 @@ struct OpenAIService: AIService {
       "messages": messages
     ])
     
-    guard let dict = response.data as? [String:Any],
+    guard let dict = response.data as? [String: Any],
           let roleString = dict["role"] as? String,
           let role = AIChatRole(rawValue: roleString),
           let content = dict["content"] as? String else {
@@ -89,32 +79,9 @@ struct AIChatModel: Sendable, Codable {
     self.message = message
   }
   
-  init?(chat: ChatResult.Choice.Message) {
-    self.role = AIChatRole(role: chat.role)
-    
-    if let text = chat.content {
-      self.message = text
-    } else {
-      return nil
-    }
-  }
-  
   enum CodingKeys: String, CodingKey {
     case role
     case message
-  }
-  
-  fileprivate func toOpenAIModel() -> ChatCompletion? {
-    switch role {
-    case .system:
-      return ChatCompletion.system(SystemMessage(content: message))
-    case .user:
-      return ChatCompletion.user(UserMessage(content: UserTextContent(string: message)))
-    case .assistant:
-      return ChatCompletion.assistant(AssistantMessage(content: message))
-    case .tool:
-      return nil
-    }
   }
 }
 
@@ -132,21 +99,6 @@ extension AIChatModel {
 enum AIChatRole: String, Sendable, Codable {
   case system, user, assistant, tool
   
-  init(role: ChatQuery.ChatCompletionMessageParam.Role) {
-    switch role {
-    case .system:
-      self = .system
-    case .user:
-      self = .user
-    case .assistant:
-      self = .assistant
-    case .tool:
-      self = .tool
-    case .developer:
-      self = .tool
-    }
-  }
-  
   init(role: String) {
     if role == "system" {
       self = .system
@@ -156,19 +108,6 @@ enum AIChatRole: String, Sendable, Codable {
       self = .assistant
     } else {
       self = .tool
-    }
-  }
-  
-  var openAIRole: ChatQuery.ChatCompletionMessageParam.Role {
-    switch self {
-    case .system:
-      return .system
-    case .user:
-      return .user
-    case .assistant:
-      return .assistant
-    case .tool:
-      return .tool
     }
   }
 }
