@@ -55,12 +55,12 @@ struct AppView: View {
     //        break
     //      }
     //    })
-        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification), perform: { _ in
-          /// do something
-          Task {
-            await checkUserStatus()
-          }
-        })
+//        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification), perform: { _ in
+//          /// do something
+//          Task {
+//            await checkUserStatus()
+//          }
+//        })
         .onNotificationReceived(name: UIApplication.willEnterForegroundNotification, action: { _ in
           Task {
             await checkUserStatus()

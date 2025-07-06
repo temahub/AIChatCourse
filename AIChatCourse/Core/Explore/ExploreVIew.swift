@@ -11,6 +11,8 @@ struct ExploreVIew: View {
   @Environment(AvatarManager.self) private var avatarManager
   @Environment(LogManager.self) private var logManager
   @Environment(PushManager.self) private var pushManager
+  @Environment(AuthManager.self) private var authManager
+  @Environment(ABTestManager.self) private var abTestManager
   
   @State private var categories: [CharacterOption] = CharacterOption.allCases
   
@@ -23,6 +25,7 @@ struct ExploreVIew: View {
   @State private var showDevSettings: Bool = false
   @State private var showNotificationButton: Bool = false
   @State private var showPushNotificationModal: Bool = false
+  @State private var showCreateAccountView: Bool = false
   
   private var showDevSettingsButton: Bool {
     #if DEV || MOCK
@@ -73,6 +76,10 @@ struct ExploreVIew: View {
       .sheet(isPresented: $showDevSettings, content: {
         DevSettingsView()
       })
+      .sheet(isPresented: $showCreateAccountView, content: {
+        CreateAccountView()
+          .presentationDetents([.medium])
+      })
       .listStyle(.plain)
       .navigationDestinationForCoreModul(path: $path)
       .showModal(showModal: $showPushNotificationModal, content: {
@@ -89,6 +96,7 @@ struct ExploreVIew: View {
       }
       .onFirstAppear {
         schedulePushNotifications()
+        showCreateAccountScreenIfNeeded()
       }
       .onOpenURL { url in
         handleDeepLink(url: url)
@@ -122,6 +130,20 @@ struct ExploreVIew: View {
   
   private func schedulePushNotifications() {
     pushManager.schedulePushNotificationsForTheNextWeek()
+  }
+  
+  private func showCreateAccountScreenIfNeeded() {
+    Task {
+      try? await Task.sleep(for: .seconds(2))
+      
+      // If user doesn't already have an account (anonymous)
+      // If the user in our AB tests
+      guard authManager.auth?.isAnonymous == true && abTestManager.activeTests.createAccountTest == true else {
+        return
+      }
+        
+      showCreateAccountView = true
+    }
   }
   
   private func handleShowPushNotificationButton() async {
@@ -426,6 +448,14 @@ private extension ExploreVIew {
 #Preview("Has data") {
   ExploreVIew()
     .environment(AvatarManager(remote: MockAvatarService()))
+    .previewEnvironment()
+}
+
+#Preview("Has data w/ Create Acc Test") {
+  ExploreVIew()
+    .environment(AvatarManager(remote: MockAvatarService()))
+    .environment(AuthManager(service: MockAuthService(user: .mock(isAnonymous: true))))
+    .environment(ABTestManager(service: MockABTestService(createAccountTest: true)))
     .previewEnvironment()
 }
 

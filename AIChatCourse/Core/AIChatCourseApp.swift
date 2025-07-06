@@ -23,6 +23,7 @@ struct AIChatCourseApp: App {
         .environment(delegate.dependencies.chatManager)
         .environment(delegate.dependencies.logManager)
         .environment(delegate.dependencies.pushManager)
+        .environment(delegate.dependencies.abTestManager)
     }
   }
 }
@@ -80,6 +81,7 @@ struct Dependencies {
   let chatManager: ChatManager
   let logManager: LogManager
   let pushManager: PushManager
+  let abTestManager: ABTestManager
   
   init(config: BuildConfiguration) {
     
@@ -97,6 +99,7 @@ struct Dependencies {
       aiManager = AIManager(service: MockAIService())
       avatarManager = AvatarManager(remote: MockAvatarService(), local: MockLocalAvatarPersistence())
       chatManager = ChatManager(service: MockChatService())
+      abTestManager = ABTestManager(service: MockABTestService(), logManager: logManager)
     case .dev:
       logManager = LogManager(services: [
         ConsoleService(), FirebaseAnalyticsService(), MixpanelService(token: Keys.mixpanel, loggingEnabled: false)
@@ -106,6 +109,7 @@ struct Dependencies {
       aiManager = AIManager(service: OpenAIService())
       avatarManager = AvatarManager(remote: FirebaseAvatarService(), local: SwiftDataLocalAvatarPersistence())
       chatManager = ChatManager(service: FirebaseChatService())
+      abTestManager = ABTestManager(service: MockABTestService(), logManager: logManager)
     case .prod:
       logManager = LogManager(services: [
         FirebaseAnalyticsService(), MixpanelService(token: Keys.mixpanel, loggingEnabled: false)
@@ -115,6 +119,7 @@ struct Dependencies {
       aiManager = AIManager(service: OpenAIService())
       avatarManager = AvatarManager(remote: FirebaseAvatarService(), local: SwiftDataLocalAvatarPersistence())
       chatManager = ChatManager(service: FirebaseChatService())
+      abTestManager = ABTestManager(service: MockABTestService(), logManager: logManager)
     }
     
     pushManager = PushManager(logManager: logManager)
@@ -132,5 +137,6 @@ extension View {
       .environment(ChatManager(service: MockChatService()))
       .environment(LogManager(services: []))
       .environment(PushManager())
+      .environment(ABTestManager(service: MockABTestService()))
   }
 }
