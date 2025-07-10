@@ -16,6 +16,7 @@ struct DevSettingsView: View {
   @Environment(\.dismiss) private var dismiss
   
   @State private var createAccountTest: Bool = false
+  @State private var onboardingCommunityTest: Bool = false
   
   var body: some View {
     NavigationStack {
@@ -45,6 +46,9 @@ struct DevSettingsView: View {
     Section {
       Toggle("Create Acc Test", isOn: $createAccountTest)
         .onChange(of: createAccountTest, handleCreateAccountChange)
+      
+      Toggle("Onboarding Community Test", isOn: $onboardingCommunityTest)
+        .onChange(of: onboardingCommunityTest, handleCreateAccountChange)
     } header: {
       Text("AB Tests")
     }
@@ -89,16 +93,44 @@ struct DevSettingsView: View {
   
   private func loadABTests() {
     createAccountTest = abTestManager.activeTests.createAccountTest
+    onboardingCommunityTest = abTestManager.activeTests.onboardingCommunityTest
   }
   
   private func handleCreateAccountChange(oldValue: Bool, newValue: Bool) {
-    if newValue != abTestManager.activeTests.createAccountTest {
+    updateABTest(
+      property: &createAccountTest,
+      newValue: newValue,
+      savedValue: abTestManager.activeTests.createAccountTest,
+      updateAction: { tests in
+        tests.update(createAccountTest: newValue)
+      }
+    )
+  }
+  
+  private func handleOnboardingCommunityChange(oldValue: Bool, newValue: Bool) {
+    updateABTest(
+      property: &onboardingCommunityTest,
+      newValue: newValue,
+      savedValue: abTestManager.activeTests.onboardingCommunityTest,
+      updateAction: { tests in
+        tests.update(onboardingCommunityTest: newValue)
+      }
+    )
+  }
+  
+  private func updateABTest(
+    property: inout Bool,
+    newValue: Bool,
+    savedValue: Bool,
+    updateAction: (inout ActiveABTests) -> Void
+  ) {
+    if newValue != savedValue {
       do {
         var tests = abTestManager.activeTests
-        tests.update(createAccountTest: newValue)
+        updateAction(&tests)
         try abTestManager.override(updatedTests: tests)
       } catch {
-        createAccountTest = abTestManager.activeTests.createAccountTest
+        property = savedValue
       }
     }
   }

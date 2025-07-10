@@ -9,18 +9,22 @@ import Foundation
 
 struct ActiveABTests: Codable {
   private(set) var createAccountTest: Bool
+  private(set) var onboardingCommunityTest: Bool
   
-  init(createAccountTest: Bool) {
+  init(createAccountTest: Bool, onboardingCommunityTest: Bool) {
     self.createAccountTest = createAccountTest
+    self.onboardingCommunityTest = onboardingCommunityTest
   }
   
   enum CodingKeys: String, CodingKey {
     case createAccountTest = "_202507_CreateAccTest"
+    case onboardingCommunityTest = "_202507_OnbCommunityAccTest"
   }
   
   var eventParameters: [String: Any] {
     let dict: [String: Any?] = [
-      "test\(CodingKeys.createAccountTest.rawValue)": createAccountTest
+      "test\(CodingKeys.createAccountTest.rawValue)": createAccountTest,
+      "test\(CodingKeys.onboardingCommunityTest.rawValue)": onboardingCommunityTest
     ]
     
     return dict.compactMapValues({ $0 })
@@ -28,6 +32,10 @@ struct ActiveABTests: Codable {
   
   mutating func update(createAccountTest newValue: Bool) {
     createAccountTest = newValue
+  }
+  
+  mutating func update(onboardingCommunityTest newValue: Bool) {
+    onboardingCommunityTest = newValue
   }
 }
 
@@ -39,8 +47,9 @@ protocol ABTestService {
 class MockABTestService: ABTestService {
   var activeTests: ActiveABTests
   
-  init(createAccountTest: Bool? = nil) {
-    self.activeTests = ActiveABTests(createAccountTest: createAccountTest ?? false)
+  init(createAccountTest: Bool? = nil, onboardingCommunityTest: Bool? = nil) {
+    self.activeTests = ActiveABTests(createAccountTest: createAccountTest ?? false,
+                                     onboardingCommunityTest: onboardingCommunityTest ?? false)
   }
   
   func saveUpdatedConfig(updatedTests: ActiveABTests) throws {
@@ -51,10 +60,13 @@ class MockABTestService: ABTestService {
 class LocalABTestService: ABTestService {
   @UserDefault(key: ActiveABTests.CodingKeys.createAccountTest.rawValue, startingValue: .random())
   private var createAccountTest: Bool
+  @UserDefault(key: ActiveABTests.CodingKeys.onboardingCommunityTest.rawValue, startingValue: .random())
+  private var onboardingCommunityTest: Bool
   
   var activeTests: ActiveABTests {
     ActiveABTests(
-      createAccountTest: createAccountTest
+      createAccountTest: createAccountTest,
+      onboardingCommunityTest: onboardingCommunityTest,
     )
   }
   
@@ -64,6 +76,7 @@ class LocalABTestService: ABTestService {
   
   func saveUpdatedConfig(updatedTests: ActiveABTests) throws {
     createAccountTest = updatedTests.createAccountTest
+    onboardingCommunityTest = updatedTests.onboardingCommunityTest
   }
 }
 
