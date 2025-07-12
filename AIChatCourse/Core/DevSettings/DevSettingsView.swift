@@ -17,6 +17,7 @@ struct DevSettingsView: View {
   
   @State private var createAccountTest: Bool = false
   @State private var onboardingCommunityTest: Bool = false
+  @State private var categoryRowTest: CategoryRowTestOption = .default
   
   var body: some View {
     NavigationStack {
@@ -48,7 +49,15 @@ struct DevSettingsView: View {
         .onChange(of: createAccountTest, handleCreateAccountChange)
       
       Toggle("Onboarding Community Test", isOn: $onboardingCommunityTest)
-        .onChange(of: onboardingCommunityTest, handleCreateAccountChange)
+        .onChange(of: onboardingCommunityTest, handleOnboardingCommunityChange)
+      
+      Picker("Cateory Row Test", selection: $categoryRowTest) {
+        ForEach(CategoryRowTestOption.allCases, id: \.self) { option in
+          Text(option.rawValue)
+            .id(option)
+        }
+      }
+      .onChange(of: categoryRowTest, handleCategoryRowOptionChange)
     } header: {
       Text("AB Tests")
     }
@@ -94,6 +103,7 @@ struct DevSettingsView: View {
   private func loadABTests() {
     createAccountTest = abTestManager.activeTests.createAccountTest
     onboardingCommunityTest = abTestManager.activeTests.onboardingCommunityTest
+    categoryRowTest = abTestManager.activeTests.categoryRowTest
   }
   
   private func handleCreateAccountChange(oldValue: Bool, newValue: Bool) {
@@ -118,10 +128,21 @@ struct DevSettingsView: View {
     )
   }
   
-  private func updateABTest(
-    property: inout Bool,
-    newValue: Bool,
-    savedValue: Bool,
+  private func handleCategoryRowOptionChange(oldValue: CategoryRowTestOption, newValue: CategoryRowTestOption) {
+    updateABTest(
+      property: &categoryRowTest,
+      newValue: newValue,
+      savedValue: abTestManager.activeTests.categoryRowTest,
+      updateAction: { tests in
+        tests.update(categoryRowTest: newValue)
+      }
+    )
+  }
+  
+  private func updateABTest<Value: Equatable>(
+    property: inout Value,
+    newValue: Value,
+    savedValue: Value,
     updateAction: (inout ActiveABTests) -> Void
   ) {
     if newValue != savedValue {

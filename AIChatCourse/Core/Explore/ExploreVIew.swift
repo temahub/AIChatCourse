@@ -50,11 +50,19 @@ struct ExploreVIew: View {
           .listRowSeparator(.hidden)
         }
         
+        if !popularAvatars.isEmpty {
+          if abTestManager.activeTests.categoryRowTest == .top {
+            categorySection
+          }
+        }
+        
         if !featuredAvatars.isEmpty {
           featuredSection
         }
         if !popularAvatars.isEmpty {
-          categorySection
+          if abTestManager.activeTests.categoryRowTest == .original {
+            categorySection
+          }
           popularSection
         }
       }
@@ -468,5 +476,23 @@ private extension ExploreVIew {
 #Preview("Slow loading") {
   ExploreVIew()
     .environment(AvatarManager(remote: MockAvatarService(delay: 10)))
+    .previewEnvironment()
+}
+
+#Preview("CategoryRowTest: original") {
+  ExploreVIew()
+    .environment(ABTestManager(service: MockABTestService(categoryRowTest: .original)))
+    .previewEnvironment()
+}
+
+#Preview("CategoryRowTest: top") {
+  ExploreVIew()
+    .environment(ABTestManager(service: MockABTestService(categoryRowTest: .top)))
+    .previewEnvironment()
+}
+
+#Preview("CategoryRowTest: hidden") {
+  ExploreVIew()
+    .environment(ABTestManager(service: MockABTestService(categoryRowTest: .hidden)))
     .previewEnvironment()
 }
