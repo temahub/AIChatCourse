@@ -119,7 +119,7 @@ struct Dependencies {
       aiManager = AIManager(service: OpenAIService())
       avatarManager = AvatarManager(remote: FirebaseAvatarService(), local: SwiftDataLocalAvatarPersistence())
       chatManager = ChatManager(service: FirebaseChatService())
-      abTestManager = ABTestManager(service: MockABTestService(), logManager: logManager)
+      abTestManager = ABTestManager(service: FirebaseABTestService(), logManager: logManager)
     }
     
     pushManager = PushManager(logManager: logManager)

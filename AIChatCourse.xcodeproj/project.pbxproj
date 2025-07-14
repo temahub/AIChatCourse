@@ -15,6 +15,7 @@
 		A8325B652E00D5CE00D6C9AF /* Mixpanel in Frameworks */ = {isa = PBXBuildFile; productRef = A8325B642E00D5CE00D6C9AF /* Mixpanel */; };
 		A838AF5F2DD65107006015F5 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = A838AF5E2DD65107006015F5 /* FirebaseFirestore */; };
 		A853A59F2DD68446004095F9 /* SwiftfulFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = A853A59E2DD68446004095F9 /* SwiftfulFirestore */; };
+		A8D6165C2E24687400309870 /* FirebaseRemoteConfig in Frameworks */ = {isa = PBXBuildFile; productRef = A8D6165B2E24687400309870 /* FirebaseRemoteConfig */; };
 		A8E246662DD3E9CE001BD1C3 /* SignInAppleAsync in Frameworks */ = {isa = PBXBuildFile; productRef = A8E246652DD3E9CE001BD1C3 /* SignInAppleAsync */; };
 		A8F8AD4A2DD28A9C00055BB4 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = A8F8AD492DD28A9C00055BB4 /* FirebaseAuth */; };
 /* End PBXBuildFile section */
@@ -78,6 +79,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A8D6165C2E24687400309870 /* FirebaseRemoteConfig in Frameworks */,
 				A8E246662DD3E9CE001BD1C3 /* SignInAppleAsync in Frameworks */,
 				A80D40C12DBECCE400E2DCCE /* SDWebImageSwiftUI in Frameworks */,
 				A853A59F2DD68446004095F9 /* SwiftfulFirestore in Frameworks */,
@@ -167,6 +169,7 @@
 				A816E0352DFF169E00457743 /* FirebaseAnalytics */,
 				A8325B642E00D5CE00D6C9AF /* Mixpanel */,
 				A83233602E1099BA00F4122D /* FirebaseFunctions */,
+				A8D6165B2E24687400309870 /* FirebaseRemoteConfig */,
 			);
 			productName = AIChatCourse;
 			productReference = A8A1ADC02DB93B6900C031AC /* AIChatCourse.app */;
@@ -952,6 +955,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = A853A59D2DD68446004095F9 /* XCRemoteSwiftPackageReference "SwiftfulFirestore" */;
 			productName = SwiftfulFirestore;
+		};
+		A8D6165B2E24687400309870 /* FirebaseRemoteConfig */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A8F8AD482DD28A9C00055BB4 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseRemoteConfig;
 		};
 		A8E246652DD3E9CE001BD1C3 /* SignInAppleAsync */ = {
 			isa = XCSwiftPackageProductDependency;
