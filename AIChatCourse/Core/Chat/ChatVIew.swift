@@ -14,6 +14,7 @@ struct ChatVIew: View {
   @Environment(AIManager.self) private var aiManager
   @Environment(ChatManager.self) private var chatManager
   @Environment(LogManager.self) private var logManager
+  @Environment(PurchaseManager.self) private var purchaseManager
   @Environment(\.dismiss) private var dismiss
   
   @State private var chatMessages: [ChatMessageModel] = []
@@ -31,6 +32,7 @@ struct ChatVIew: View {
   @State private var showChatSettings: AnyAppAlert?
   @State private var showProfileModal: Bool = false
   @State private var isGeneratingResponse: Bool = false
+  @State private var showPaywall: Bool = false
   
   var avatarId: String = AvatarModel.mock.id
   
@@ -64,6 +66,9 @@ struct ChatVIew: View {
         profileModal(avatar: avatar)
       }
     }
+    .sheet(isPresented: $showPaywall, content: {
+      PaywallView()
+    })
     .task {
       await loadAvatar()
     }
@@ -269,6 +274,15 @@ struct ChatVIew: View {
     
     Task {
       do {
+        // Show Paywall if needed
+        // User is NOT Premium
+        // Chat has >= 3 messages
+        let isPremium = purchaseManager.entitlements.hasActiveEntitlement
+        if !isPremium && chatMessages.count >= 3 {
+          showPaywall = true
+          return
+        }
+        
         // Get userId
         let uid = try authManager.getAuthId()
         // Validate TextField text
@@ -437,6 +451,7 @@ extension ChatVIew {
     case messageSeenFail(error: Error)
     
     case sendMessageStart(chat: ChatModel?, avatar: AvatarModel?)
+    case sendMessagePaywall(chat: ChatModel?, avatar: AvatarModel?)
     case sendMessageFail(error: Error)
     case sendMessageSent(chat: ChatModel?, avatar: AvatarModel?, message: ChatMessageModel)
     case sendMessageResponse(chat: ChatModel?, avatar: AvatarModel?, message: ChatMessageModel)
@@ -472,6 +487,7 @@ extension ChatVIew {
       case .messageSeenFail:          return "ChatView_MessageSeen_Fail"
         
       case .sendMessageStart:         return "ChatView_SendMessage_Start"
+      case .sendMessagePaywall:       return "ChatView_SendMessage_Paywall"
       case .sendMessageFail:          return "ChatView_SendMessage_Fail"
       case .sendMessageSent:          return "ChatView_SendMessage_Sent"
       case .sendMessageResponse:      return "ChatView_SendMessage_Response"
@@ -499,7 +515,7 @@ extension ChatVIew {
         return avatar?.eventParameters
       case .loadChatSuccess(chat: let chat):
         return chat?.eventParameters
-      case .sendMessageStart(chat: let chat, avatar: let avatar):
+      case .sendMessageStart(chat: let chat, avatar: let avatar), .sendMessagePaywall(chat: let chat, avatar: let avatar):
         var dict = chat?.eventParameters ?? [:]
         dict.merge(avatar?.eventParameters)
         return dict
@@ -530,7 +546,7 @@ extension ChatVIew {
   }
 }
 
-#Preview("Working chat") {
+#Preview("Working chat - NOT Premium") {
   NavigationStack {
     ChatVIew()
       .environment(AuthManager(service: MockAuthService()))
@@ -538,6 +554,19 @@ extension ChatVIew {
       .environment(AIManager(service: MockAIService()))
       .environment(ChatManager(service: MockChatService()))
       .environment(UserManager(services: MockUserServices()))
+      .previewEnvironment()
+  }
+}
+
+#Preview("Working chat - Premium") {
+  NavigationStack {
+    ChatVIew()
+      .environment(AuthManager(service: MockAuthService()))
+      .environment(AvatarManager(remote: MockAvatarService()))
+      .environment(AIManager(service: MockAIService()))
+      .environment(ChatManager(service: MockChatService()))
+      .environment(UserManager(services: MockUserServices()))
+      .environment(PurchaseManager(service: MockPurchaseService(activeEntitlements: [.mock])))
       .previewEnvironment()
   }
 }

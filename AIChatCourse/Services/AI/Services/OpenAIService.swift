@@ -74,10 +74,10 @@ struct AIChatModel: Sendable, Codable {
   let role: AIChatRole
   let message: String
   
-  init(role: AIChatRole, message: String) {
-    self.role = role
-    self.message = message
-  }
+//  init(role: AIChatRole, message: String) {
+//    self.role = role
+//    self.message = message
+//  }
   
   enum CodingKeys: String, CodingKey {
     case role
