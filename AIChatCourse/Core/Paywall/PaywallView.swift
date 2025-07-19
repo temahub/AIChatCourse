@@ -6,32 +6,87 @@
 //
 
 import SwiftUI
-
-enum EntitlementOption: Codable, CaseIterable {
-  case yearly // paid option, need to create in AppStoreConnect and add to PurchaseConfiguration
-  
-  var productId: String {
-    switch self {
-    case .yearly:
-      return ""  // paid option, need to create in AppStoreConnect and add to PurchaseConfiguration then copy ID to string
-    }
-  }
-  
-  static var allProductIds: [String] {
-    EntitlementOption.allCases.map({ $0.productId })
-  }
-}
+import StoreKit
 
 struct PaywallView: View {
+  @Environment(PurchaseManager.self) private var purchaseManager
   @Environment(LogManager.self) private var logManager
   @Environment(\.dismiss) private var dismiss
   
+  @State private var products: [AnyProduct] = []
+  @State private var productIds: [String] = EntitlementOption.allProductIds
+  @State private var showAlert: AnyAppAlert?
+  
   var body: some View {
-    StoreKitPaywallView(
-      onInAppPurchaseStart: onPurchaseStart,
-      onInAppPurchaseCompletion: onPurchaseComplete
-    )
-      .screenAppearAnalytics(name: "Paywall")
+    ZStack {
+      if !productIds.isEmpty {
+        CustomPaywallView(
+          products: products,
+          onBackButtonPressed: onBackButtonPressed,
+          onRestorePurchasePressed: onRestorePurchasePressed,
+          onPurchaseProductPressed: onPurchaseProductPressed
+        )
+      } else {
+        ProgressView()
+      }
+    }
+//        StoreKitPaywallView(
+//          productIds: productIds,
+//          onInAppPurchaseStart: onPurchaseStart,
+//          onInAppPurchaseCompletion: onPurchaseComplete
+//        )
+    .screenAppearAnalytics(name: "Paywall")
+    .showCustomAlert(alert: $showAlert)
+    .task {
+      await onLoadProducts()
+    }
+  }
+  
+  private func onLoadProducts() async {
+    do {
+      products = try await purchaseManager.getProducts(productIds: productIds)
+    } catch {
+      showAlert = AnyAppAlert(error: error)
+    }
+  }
+  
+  private func onBackButtonPressed() {
+    logManager.trackEvent(event: Event.backButtonPressed)
+    dismiss()
+  }
+  
+  private func onRestorePurchasePressed() {
+    logManager.trackEvent(event: Event.restorePurchaseStart)
+    
+    Task {
+      do {
+        let entitlements = try await purchaseManager.restorePurchase()
+        
+        if entitlements.hasActiveEntitlement {
+          dismiss()
+        }
+      } catch {
+        showAlert = AnyAppAlert(error: error)
+      }
+    }
+  }
+  
+  private func onPurchaseProductPressed(product: AnyProduct) {
+    logManager.trackEvent(event: Event.purchaseStart(product: product))
+    
+    Task {
+      do {
+        let entitlements = try await purchaseManager.purchaseProduct(productId: product.id)
+        logManager.trackEvent(event: Event.purchaseSuccess(product: product))
+        
+        if entitlements.hasActiveEntitlement {
+          dismiss()
+        }
+      } catch {
+        logManager.trackEvent(event: Event.purchaseFail(error: error))
+        showAlert = AnyAppAlert(error: error)
+      }
+    }
   }
   
   private func onPurchaseStart(product: StoreKit.Product) {
@@ -68,14 +123,22 @@ struct PaywallView: View {
     case purchaseUnknown(product: AnyProduct)
     case purchaseFail(error: Error)
     
+    case loadProductsStart
+    case restorePurchaseStart
+    case backButtonPressed
+    
     var eventName: String {
       switch self {
-      case .purchaseStart:        return "Paywall_Purchase_Start"
-      case .purchaseSuccess:      return "Paywall_Purchase_Success"
-      case .purchasePending:      return "Paywall_Purchase_Pending"
-      case .purchaseCancelled:    return "Paywall_Purchase_Cancelled"
-      case .purchaseUnknown:      return "Paywall_Purchase_Unknown"
-      case .purchaseFail:         return "Paywall_Purchase_Fail"
+      case .purchaseStart:           return "Paywall_Purchase_Start"
+      case .purchaseSuccess:         return "Paywall_Purchase_Success"
+      case .purchasePending:         return "Paywall_Purchase_Pending"
+      case .purchaseCancelled:       return "Paywall_Purchase_Cancelled"
+      case .purchaseUnknown:         return "Paywall_Purchase_Unknown"
+      case .purchaseFail:            return "Paywall_Purchase_Fail"
+        
+      case .loadProductsStart:       return "Paywall_Load_Start"
+      case .restorePurchaseStart:    return "Paywall_Restore_Start"
+      case .backButtonPressed:       return "Paywall_BackButton_Pressed"
       }
     }
     
@@ -85,8 +148,8 @@ struct PaywallView: View {
         return product.eventParameters
       case .purchaseFail(error: let error):
         return error.eventParameters
-//      default:
-//        return nil
+      default:
+        return nil
       }
     }
     
@@ -98,33 +161,6 @@ struct PaywallView: View {
         return .analytic
       }
     }
-  }
-}
-
-import StoreKit
-struct StoreKitPaywallView: View {
-  
-  var onInAppPurchaseStart: ((Product) async -> Void)?
-  var onInAppPurchaseCompletion: ((Product, Result<Product.PurchaseResult, any Error>) async -> Void)?
-  
-  var body: some View {
-    SubscriptionStoreView(productIDs: EntitlementOption.allProductIds) {
-      VStack(spacing: 8) {
-        Text("AI Chat 🤙")
-          .font(.largeTitle)
-          .fontWeight(.semibold)
-        
-        Text("Get premium to unlock all features.")
-          .font(.subheadline)
-      }
-      .foregroundStyle(.white)
-      .multilineTextAlignment(.center)
-      .containerBackground(Color.accent.gradient, for: .subscriptionStore)
-    }
-    .storeButton(.visible, for: .restorePurchases)
-    .subscriptionStoreControlStyle(.prominentPicker)
-    .onInAppPurchaseStart(perform: onInAppPurchaseStart)
-    .onInAppPurchaseCompletion(perform: onInAppPurchaseCompletion)
   }
 }
 
