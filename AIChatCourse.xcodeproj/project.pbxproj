@@ -15,6 +15,8 @@
 		A8325B652E00D5CE00D6C9AF /* Mixpanel in Frameworks */ = {isa = PBXBuildFile; productRef = A8325B642E00D5CE00D6C9AF /* Mixpanel */; };
 		A838AF5F2DD65107006015F5 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = A838AF5E2DD65107006015F5 /* FirebaseFirestore */; };
 		A853A59F2DD68446004095F9 /* SwiftfulFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = A853A59E2DD68446004095F9 /* SwiftfulFirestore */; };
+		A89655FD2E32C6DA0021DC72 /* RevenueCat in Frameworks */ = {isa = PBXBuildFile; productRef = A89655FC2E32C6DA0021DC72 /* RevenueCat */; };
+		A89655FF2E32C6DA0021DC72 /* RevenueCatUI in Frameworks */ = {isa = PBXBuildFile; productRef = A89655FE2E32C6DA0021DC72 /* RevenueCatUI */; };
 		A8D6165C2E24687400309870 /* FirebaseRemoteConfig in Frameworks */ = {isa = PBXBuildFile; productRef = A8D6165B2E24687400309870 /* FirebaseRemoteConfig */; };
 		A8E246662DD3E9CE001BD1C3 /* SignInAppleAsync in Frameworks */ = {isa = PBXBuildFile; productRef = A8E246652DD3E9CE001BD1C3 /* SignInAppleAsync */; };
 		A8F8AD4A2DD28A9C00055BB4 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = A8F8AD492DD28A9C00055BB4 /* FirebaseAuth */; };
@@ -80,6 +82,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A8D6165C2E24687400309870 /* FirebaseRemoteConfig in Frameworks */,
+				A89655FF2E32C6DA0021DC72 /* RevenueCatUI in Frameworks */,
 				A8E246662DD3E9CE001BD1C3 /* SignInAppleAsync in Frameworks */,
 				A80D40C12DBECCE400E2DCCE /* SDWebImageSwiftUI in Frameworks */,
 				A853A59F2DD68446004095F9 /* SwiftfulFirestore in Frameworks */,
@@ -87,6 +90,7 @@
 				A8031BB32DDBDAE2005BAFF0 /* FirebaseStorage in Frameworks */,
 				A8325B652E00D5CE00D6C9AF /* Mixpanel in Frameworks */,
 				A838AF5F2DD65107006015F5 /* FirebaseFirestore in Frameworks */,
+				A89655FD2E32C6DA0021DC72 /* RevenueCat in Frameworks */,
 				A802FB3E2DCAC060002D68D9 /* SwiftfulUtilities in Frameworks */,
 				A83233612E1099BA00F4122D /* FirebaseFunctions in Frameworks */,
 				A816E0362DFF169E00457743 /* FirebaseAnalytics in Frameworks */,
@@ -170,6 +174,8 @@
 				A8325B642E00D5CE00D6C9AF /* Mixpanel */,
 				A83233602E1099BA00F4122D /* FirebaseFunctions */,
 				A8D6165B2E24687400309870 /* FirebaseRemoteConfig */,
+				A89655FC2E32C6DA0021DC72 /* RevenueCat */,
+				A89655FE2E32C6DA0021DC72 /* RevenueCatUI */,
 			);
 			productName = AIChatCourse;
 			productReference = A8A1ADC02DB93B6900C031AC /* AIChatCourse.app */;
@@ -260,6 +266,7 @@
 				A8E246642DD3E9CE001BD1C3 /* XCRemoteSwiftPackageReference "SignInAppleAsync" */,
 				A853A59D2DD68446004095F9 /* XCRemoteSwiftPackageReference "SwiftfulFirestore" */,
 				A8325B632E00D5CE00D6C9AF /* XCRemoteSwiftPackageReference "mixpanel-swift" */,
+				A89655FB2E32C6DA0021DC72 /* XCRemoteSwiftPackageReference "purchases-ios" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = A8A1ADC12DB93B6900C031AC /* Products */;
@@ -897,6 +904,14 @@
 				minimumVersion = 11.0.2;
 			};
 		};
+		A89655FB2E32C6DA0021DC72 /* XCRemoteSwiftPackageReference "purchases-ios" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/RevenueCat/purchases-ios.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 5.33.1;
+			};
+		};
 		A8E246642DD3E9CE001BD1C3 /* XCRemoteSwiftPackageReference "SignInAppleAsync" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/SwiftfulThinking/SignInAppleAsync.git";
@@ -955,6 +970,16 @@
 			isa = XCSwiftPackageProductDependency;
 			package = A853A59D2DD68446004095F9 /* XCRemoteSwiftPackageReference "SwiftfulFirestore" */;
 			productName = SwiftfulFirestore;
+		};
+		A89655FC2E32C6DA0021DC72 /* RevenueCat */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A89655FB2E32C6DA0021DC72 /* XCRemoteSwiftPackageReference "purchases-ios" */;
+			productName = RevenueCat;
+		};
+		A89655FE2E32C6DA0021DC72 /* RevenueCatUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A89655FB2E32C6DA0021DC72 /* XCRemoteSwiftPackageReference "purchases-ios" */;
+			productName = RevenueCatUI;
 		};
 		A8D6165B2E24687400309870 /* FirebaseRemoteConfig */ = {
 			isa = XCSwiftPackageProductDependency;
