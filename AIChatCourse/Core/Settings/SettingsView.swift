@@ -16,6 +16,7 @@ struct SettingsView: View {
   @Environment(UserManager.self) private var userManager
   @Environment(ChatManager.self) private var chatManager
   @Environment(LogManager.self) private var logManager
+  @Environment(PurchaseManager.self) private var purchaseManager
   
   @State private var isPremium: Bool = false
   @State private var isAnonymousUser: Bool = true
@@ -171,6 +172,7 @@ struct SettingsView: View {
     Task {
       do {
         try authManager.signOut()
+        try await purchaseManager.logOut()
         userManager.signOut()
         logManager.trackEvent(event: Event.signOutSuccess)
         await dismissScreen()
@@ -219,6 +221,7 @@ struct SettingsView: View {
         try await avatarManager.removeAuthorIdFromAllUserAvatars(userId: uid)
         try await userManager.deleteCurrentUser()
         try await authManager.deleteAccount()
+        try await purchaseManager.logOut()
         
         logManager.deleteUserProfile()
         logManager.trackEvent(event: Event.deleteAccountSuccess)

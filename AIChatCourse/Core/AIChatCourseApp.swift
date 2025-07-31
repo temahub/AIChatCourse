@@ -115,7 +115,7 @@ struct Dependencies {
       abTestManager = ABTestManager(service: LocalABTestService(), logManager: logManager)
       purchaseManager = PurchaseManager(
 //        service: StoreKitPurchaseService(),
-        service: RevenueCatPurchaseService(apiKey: Keys.revenueCat),
+        service: RevenueCatPurchaseService(apiKey: Keys.revenueCat ),
         logManager: logManager
       )
     case .prod:

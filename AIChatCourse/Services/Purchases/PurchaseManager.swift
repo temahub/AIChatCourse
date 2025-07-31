@@ -13,6 +13,9 @@ protocol PurchaseService: Sendable {
   func getProducts(productIds: [String]) async throws -> [AnyProduct]
   func restorePurchase() async throws -> [PurchasedEntitlement]
   func purchaseProduct(productId: String) async throws -> [PurchasedEntitlement]
+  func logIn(userID: String) async throws -> [PurchasedEntitlement]
+  func updateProfileAttributes(attributes: PurchaseProfileAttributes) async throws
+  func logOut() async throws
 }
 
 struct MockPurchaseService: PurchaseService {
@@ -42,6 +45,18 @@ struct MockPurchaseService: PurchaseService {
   
   func purchaseProduct(productId: String) async throws -> [PurchasedEntitlement] {
     activeEntitlements
+  }
+  
+  func logIn(userID: String) async throws -> [PurchasedEntitlement] {
+    activeEntitlements
+  }
+  
+  func updateProfileAttributes(attributes: PurchaseProfileAttributes) async throws {
+    
+  }
+  
+  func logOut() async throws {
+    
   }
 }
 
@@ -122,6 +137,19 @@ struct StoreKitPurchaseService: PurchaseService {
       throw PurchaseError.failedToPurchase
     }
   }
+  
+  func logIn(userID: String) async throws -> [PurchasedEntitlement] {
+    // StoreKit does not require user profile / log in
+    try await getUserEntitlements()
+  }
+  
+  func updateProfileAttributes(attributes: PurchaseProfileAttributes) async throws {
+    // StoreKit does not require user profile / log in
+  }
+  
+  func logOut() async throws {
+    // StoreKit does not require user profile / log in
+  }
 }
 
 enum PurchaseError: LocalizedError {
@@ -170,6 +198,26 @@ struct RevenueCatPurchaseService: PurchaseService {
     let entitlements = customerInfo.entitlements.all.asPurchasedEntitlements()
     return entitlements
   }
+  
+  func logIn(userID: String) async throws -> [PurchasedEntitlement] {
+    let (customerInfo, _) = try await Purchases.shared.logIn(userID)
+    let entitlements = customerInfo.entitlements.all.asPurchasedEntitlements()
+    return entitlements
+  }
+  
+  func updateProfileAttributes(attributes: PurchaseProfileAttributes) async throws {
+    if let email = attributes.email {
+      Purchases.shared.attribution.setEmail(email)
+    }
+  }
+  
+  func logOut() async throws {
+    let _ = try await Purchases.shared.logOut()
+  }
+}
+
+struct PurchaseProfileAttributes {
+  let email: String?
 }
 
 @MainActor
@@ -180,6 +228,7 @@ class PurchaseManager {
   
   /// User's purchased entitlements, sorted by most recent
   private(set) var entitlements: [PurchasedEntitlement] = []
+  private(set) var listener: Task<Void, Error>?
   
   init(service: PurchaseService, logManager: LogManager? = nil) {
     self.service = service
@@ -193,7 +242,9 @@ class PurchaseManager {
         updateActiveEntitlements(entitlements: entitlements)
       }
     }
-    Task {
+    
+    listener?.cancel()
+    listener = Task {
       await service.listenForTransactions { entitlements in
         await updateActiveEntitlements(entitlements: entitlements)
       }
@@ -246,6 +297,43 @@ class PurchaseManager {
       throw error
     }
   }
+  
+  @discardableResult
+  func logIn(userID: String, attributes: PurchaseProfileAttributes? = nil) async throws -> [PurchasedEntitlement] {
+    logManager?.trackEvent(event: Event.logInStart)
+    
+    do {
+      let entitlements = try await service.logIn(userID: userID)
+      logManager?.trackEvent(event: Event.logInSuccess(entitlements: entitlements))
+      updateActiveEntitlements(entitlements: entitlements)  // using this line because of the bug in appstore
+      
+      if let attributes {
+        try await updateProfileAttributes(attributes: attributes)
+      }
+      
+      return entitlements
+    } catch {
+      logManager?.trackEvent(event: Event.logInFail(error: error))
+      throw error
+    }
+  }
+  
+  func updateProfileAttributes(attributes: PurchaseProfileAttributes) async throws {
+    try await service.updateProfileAttributes(attributes: attributes)
+  }
+  
+  func logOut() async throws {
+    do {
+      try await service.logOut()
+      entitlements.removeAll()
+      configure()
+      
+      logManager?.trackEvent(event: Event.logOutSuccess)
+    } catch {
+      logManager?.trackEvent(event: Event.logOutFail(error: error))
+      throw error
+    }
+  }
 }
 
 extension PurchaseManager {
@@ -262,6 +350,12 @@ extension PurchaseManager {
     case getProductsSuccess(poducts: [AnyProduct])
     case getProductsFail(error: Error)
     
+    case logInStart
+    case logInSuccess(entitlements: [PurchasedEntitlement])
+    case logInFail(error: Error)
+    case logOutSuccess
+    case logOutFail(error: Error)
+    
     var eventName: String {
       switch self {
       case .purchaseStart:              return "PurMan_Purchase_Start"
@@ -275,16 +369,24 @@ extension PurchaseManager {
       case .getProductsStart:           return "PurMan_GetProducts_Start"
       case .getProductsSuccess:         return "PurMan_GetProducts_Success"
       case .getProductsFail:            return "PurMan_GetProducts_Fail"
+        
+      case .logInStart:                 return "PurMan_LogIn_Start"
+      case .logInSuccess:               return "PurMan_LogIn_Success"
+      case .logInFail:                  return "PurMan_LogIn_Fail"
+      case .logOutSuccess:              return "PurMan_LogOut_Success"
+      case .logOutFail:                 return "PurMan_LogOut_Fail"
       }
     }
     
     var parameters: [String: Any]? {
       switch self {
-      case .purchaseSuccess(entitlements: let entitlemens), .restorePurchaseSuccess(entitlements: let entitlemens):
+      case .purchaseSuccess(entitlements: let entitlemens), .restorePurchaseSuccess(entitlements: let entitlemens),
+          .logInSuccess(entitlements: let entitlemens):
         return entitlemens.eventParameters
       case .getProductsSuccess(poducts: let products):
         return products.eventParameters
-      case .purchaseFail(error: let error), .restorePurchaseFail(error: let error), .getProductsFail(error: let error):
+      case .purchaseFail(error: let error), .restorePurchaseFail(error: let error), .getProductsFail(error: let error),
+          .logInFail(error: let error), .logOutFail(error: let error):
         return error.eventParameters
       default:
         return nil
@@ -293,7 +395,7 @@ extension PurchaseManager {
     
     var type: LogType {
       switch self {
-      case .purchaseFail, .restorePurchaseFail, .getProductsFail:
+      case .purchaseFail, .restorePurchaseFail, .getProductsFail, .logInFail, .logOutFail:
         return .severe
       default:
         return .analytic

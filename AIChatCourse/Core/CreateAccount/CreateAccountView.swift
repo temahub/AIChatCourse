@@ -11,6 +11,7 @@ struct CreateAccountView: View {
   @Environment(AuthManager.self) private var authManager
   @Environment(UserManager.self) private var userhManager
   @Environment(LogManager.self) private var logManager
+  @Environment(PurchaseManager.self) private var purchaseManager
   @Environment(\.dismiss) private var dismiss
   
   var title: String = "Create Account?"
@@ -62,6 +63,10 @@ private extension CreateAccountView {
         logManager.trackEvent(event: Event.appleAuthSuccess(auth: result.user, isNewUser: result.isNewUser))
         
         try await userhManager.logIn(auth: result.user, isNewUser: result.isNewUser)
+        try await purchaseManager.logIn(
+          userID: result.user.uid,
+          attributes: PurchaseProfileAttributes(email: result.user.email)
+        )
         logManager.trackEvent(event: Event.appleAuthLoginSuccess(auth: result.user, isNewUser: result.isNewUser))
         
         onDidSignIn?(result.isNewUser)
