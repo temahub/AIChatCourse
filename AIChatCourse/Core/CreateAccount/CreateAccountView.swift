@@ -67,7 +67,8 @@ private extension CreateAccountView {
           userID: result.user.uid,
           attributes: PurchaseProfileAttributes(
             email: result.user.email,
-            firebaseAppInstanceId: FirebaseAnalyticsService.appInstanceID
+            firebaseAppInstanceId: FirebaseAnalyticsService.appInstanceID,
+            mixpanelDistinctId: MixpanelService.distinctId
           )
         )
         logManager.trackEvent(event: Event.appleAuthLoginSuccess(auth: result.user, isNewUser: result.isNewUser))

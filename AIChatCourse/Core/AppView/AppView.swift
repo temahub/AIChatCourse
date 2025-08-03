@@ -95,7 +95,8 @@ struct AppView: View {
           userID: user.uid,
           attributes: PurchaseProfileAttributes(
             email: user.email,
-            firebaseAppInstanceId: FirebaseAnalyticsService.appInstanceID
+            firebaseAppInstanceId: FirebaseAnalyticsService.appInstanceID,
+            mixpanelDistinctId: MixpanelService.distinctId
           )
         )
       } catch {
@@ -116,7 +117,8 @@ struct AppView: View {
         try await purchaseManager.logIn(
           userID: result.user.uid,
           attributes: PurchaseProfileAttributes(
-            firebaseAppInstanceId: FirebaseAnalyticsService.appInstanceID
+            firebaseAppInstanceId: FirebaseAnalyticsService.appInstanceID,
+            mixpanelDistinctId: MixpanelService.distinctId
           )
         )
       } catch {
