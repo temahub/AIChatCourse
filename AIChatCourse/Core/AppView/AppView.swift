@@ -93,7 +93,10 @@ struct AppView: View {
         try await userhManager.logIn(auth: user, isNewUser: false)
         try await purchaseManager.logIn(
           userID: user.uid,
-          attributes: PurchaseProfileAttributes(email: user.email)
+          attributes: PurchaseProfileAttributes(
+            email: user.email,
+            firebaseAppInstanceId: FirebaseAnalyticsService.appInstanceID
+          )
         )
       } catch {
         logManager.trackEvent(event: Event.existingAuthFail(error: error))
@@ -110,7 +113,12 @@ struct AppView: View {
         logManager.trackEvent(event: Event.anonAuthSuccess)
         // log in
         try await userhManager.logIn(auth: result.user, isNewUser: result.isNewUser)
-        try await purchaseManager.logIn(userID: result.user.uid)
+        try await purchaseManager.logIn(
+          userID: result.user.uid,
+          attributes: PurchaseProfileAttributes(
+            firebaseAppInstanceId: FirebaseAnalyticsService.appInstanceID
+          )
+        )
       } catch {
         logManager.trackEvent(event: Event.anonAuthFail(error: error))
         try? await Task.sleep(for: .seconds(5))

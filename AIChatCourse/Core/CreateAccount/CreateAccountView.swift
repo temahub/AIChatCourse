@@ -65,7 +65,10 @@ private extension CreateAccountView {
         try await userhManager.logIn(auth: result.user, isNewUser: result.isNewUser)
         try await purchaseManager.logIn(
           userID: result.user.uid,
-          attributes: PurchaseProfileAttributes(email: result.user.email)
+          attributes: PurchaseProfileAttributes(
+            email: result.user.email,
+            firebaseAppInstanceId: FirebaseAnalyticsService.appInstanceID
+          )
         )
         logManager.trackEvent(event: Event.appleAuthLoginSuccess(auth: result.user, isNewUser: result.isNewUser))
         

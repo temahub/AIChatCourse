@@ -209,15 +209,25 @@ struct RevenueCatPurchaseService: PurchaseService {
     if let email = attributes.email {
       Purchases.shared.attribution.setEmail(email)
     }
+    
+    if let firebaseAppInstanceId = attributes.firebaseAppInstanceId {
+      Purchases.shared.attribution.setFirebaseAppInstanceID(firebaseAppInstanceId)
+    }
   }
   
   func logOut() async throws {
-    let _ = try await Purchases.shared.logOut()
+    _ = try await Purchases.shared.logOut()
   }
 }
 
 struct PurchaseProfileAttributes {
   let email: String?
+  let firebaseAppInstanceId: String?
+  
+  init(email: String? = nil, firebaseAppInstanceId: String? = nil) {
+    self.email = email
+    self.firebaseAppInstanceId = firebaseAppInstanceId
+  }
 }
 
 @MainActor
