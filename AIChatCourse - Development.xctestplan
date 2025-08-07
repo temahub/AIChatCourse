@@ -1,0 +1,29 @@
+{
+  "configurations" : [
+    {
+      "id" : "1D340C13-729E-4EE7-88D9-37D0ADFCB7F5",
+      "name" : "Test Scheme Action",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "codeCoverage" : false,
+    "targetForVariableExpansion" : {
+      "containerPath" : "container:AIChatCourse.xcodeproj",
+      "identifier" : "A8A1ADBF2DB93B6900C031AC",
+      "name" : "AIChatCourse"
+    }
+  },
+  "testTargets" : [
+    {
+      "target" : {
+        "containerPath" : "container:AIChatCourse.xcodeproj",
+        "identifier" : "A8A1ADCD2DB93B6D00C031AC",
+        "name" : "AIChatCourseTests"
+      }
+    }
+  ],
+  "version" : 1
+}

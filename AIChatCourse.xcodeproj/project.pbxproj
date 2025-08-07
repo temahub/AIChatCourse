@@ -43,6 +43,7 @@
 		A8A1ADC02DB93B6900C031AC /* AIChatCourse.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AIChatCourse.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A8A1ADCE2DB93B6D00C031AC /* AIChatCourseTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AIChatCourseTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A8A1ADD82DB93B6D00C031AC /* AIChatCourseUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AIChatCourseUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A8AE91CD2E44FD4100FEC2B8 /* AIChatCourse - Development.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = "AIChatCourse - Development.xctestplan"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -124,6 +125,7 @@
 		A8A1ADB72DB93B6900C031AC = {
 			isa = PBXGroup;
 			children = (
+				A8AE91CD2E44FD4100FEC2B8 /* AIChatCourse - Development.xctestplan */,
 				A8A1ADC22DB93B6900C031AC /* AIChatCourse */,
 				A8A1ADD12DB93B6D00C031AC /* AIChatCourseTests */,
 				A8A1ADDB2DB93B6D00C031AC /* AIChatCourseUITests */,
