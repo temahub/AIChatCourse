@@ -7,8 +7,27 @@
 
 import SwiftUI
 import FirebaseCore
+import SwiftfulUtilities
 
 @main
+struct AppEntryPoint {
+  static func main() {
+    if Utilities.isUnitTesting {
+      TestingApp.main()
+    } else {
+      AIChatCourseApp.main()
+    }
+  }
+}
+
+struct TestingApp: App {
+  var body: some Scene {
+    WindowGroup {
+      Text("Testing")
+    }
+  }
+}
+
 struct AIChatCourseApp: App {
   // register app delegate for Firebase setup
   @UIApplicationDelegateAdaptor(AppDelegate.self) var delegate
